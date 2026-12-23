@@ -3,11 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Family Chat</title>
+  <title>Siblings Hub</title>
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -16,122 +14,93 @@
       align-items: center;
       justify-content: center;
       padding: 1rem;
-      font-family: system-ui, -apple-system, sans-serif;
-      background-color: #eef2ff;
-      background-image: url("background-color: #DFDBE5;
-background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 28' width='56' height='28'%3E%3Cpath fill='%239C92AC' fill-opacity='0.4' d='M56 26v2h-7.75c2.3-1.27 4.94-2 7.75-2zm-26 2a2 2 0 1 0-4 0h-4.09A25.98 25.98 0 0 0 0 16v-2c.67 0 1.34.02 2 .07V14a2 2 0 0 0-2-2v-2a4 4 0 0 1 3.98 3.6 28.09 28.09 0 0 1 2.8-3.86A8 8 0 0 0 0 6V4a9.99 9.99 0 0 1 8.17 4.23c.94-.95 1.96-1.83 3.03-2.63A13.98 13.98 0 0 0 0 0h7.75c2 1.1 3.73 2.63 5.1 4.45 1.12-.72 2.3-1.37 3.53-1.93A20.1 20.1 0 0 0 14.28 0h2.7c.45.56.88 1.14 1.29 1.74 1.3-.48 2.63-.87 4-1.15-.11-.2-.23-.4-.36-.59H26v.07a28.4 28.4 0 0 1 4 0V0h4.09l-.37.59c1.38.28 2.72.67 4.01 1.15.4-.6.84-1.18 1.3-1.74h2.69a20.1 20.1 0 0 0-2.1 2.52c1.23.56 2.41 1.2 3.54 1.93A16.08 16.08 0 0 1 48.25 0H56c-4.58 0-8.65 2.2-11.2 5.6 1.07.8 2.09 1.68 3.03 2.63A9.99 9.99 0 0 1 56 4v2a8 8 0 0 0-6.77 3.74c1.03 1.2 1.97 2.5 2.79 3.86A4 4 0 0 1 56 10v2a2 2 0 0 0-2 2.07 28.4 28.4 0 0 1 2-.07v2c-9.2 0-17.3 4.78-21.91 12H30zM7.75 28H0v-2c2.81 0 5.46.73 7.75 2zM56 20v2c-5.6 0-10.65 2.3-14.28 6h-2.7c4.04-4.89 10.15-8 16.98-8zm-39.03 8h-2.69C10.65 24.3 5.6 22 0 22v-2c6.83 0 12.94 3.11 16.97 8zm15.01-.4a28.09 28.09 0 0 1 2.8-3.86 8 8 0 0 0-13.55 0c1.03 1.2 1.97 2.5 2.79 3.86a4 4 0 0 1 7.96 0zm14.29-11.86c1.3-.48 2.63-.87 4-1.15a25.99 25.99 0 0 0-44.55 0c1.38.28 2.72.67 4.01 1.15a21.98 21.98 0 0 1 36.54 0zm-5.43 2.71c1.13-.72 2.3-1.37 3.54-1.93a19.98 19.98 0 0 0-32.76 0c1.23.56 2.41 1.2 3.54 1.93a15.98 15.98 0 0 1 25.68 0zm-4.67 3.78c.94-.95 1.96-1.83 3.03-2.63a13.98 13.98 0 0 0-22.4 0c1.07.8 2.09 1.68 3.03 2.63a9.99 9.99 0 0 1 16.34 0z'%3E%3C/path%3E%3C/svg%3E");");
-      background-repeat: repeat;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #f0f4ff;
+      overflow-x: hidden;
+    }
+
+    #doodle-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
     }
 
     .card {
+      position: relative;
+      z-index: 1;
       width: 100%;
-      max-width: 480px;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
-      padding: 2rem;
-      border-radius: 20px;
-      box-shadow: 0 12px 32px rgba(30, 41, 59, 0.12);
+      max-width: 680px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      padding: 1.75rem;
+      border-radius: 24px;
+      box-shadow: 0 16px 40px rgba(30, 41, 59, 0.14);
       border: 2px solid #e2e8f0;
+    }
+
+    .hidden { display: none !important; }
+
+    #login-box {
+      max-width: 400px;
       text-align: center;
     }
 
-    h2 {
-      margin-top: 0;
+    h1 {
+      margin: 0 0 0.35rem;
       color: #1e293b;
-      font-size: 1.6rem;
+      font-size: 1.75rem;
     }
 
     .subtitle {
       color: #64748b;
       font-size: 0.95rem;
-      margin-top: -0.5rem;
-      margin-bottom: 1.5rem;
-    }
-
-    #messages {
-      height: 360px;
-      overflow-y: auto;
-      border: 2px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 1rem;
-      margin-bottom: 1rem;
-      background: #f8fafc;
-      text-align: left;
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-    }
-
-    .msg {
-      background: #ffffff;
-      padding: 0.6rem 0.9rem;
-      border-radius: 12px;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
-    }
-
-    .sender {
-      font-weight: 700;
-      color: #4f46e5;
-      font-size: 0.82rem;
-      margin-bottom: 0.2rem;
-    }
-
-    .text {
-      color: #1e293b;
-      word-wrap: break-word;
-    }
-
-    form {
-      display: flex;
-      gap: 0.6rem;
+      margin: 0 0 1.5rem;
     }
 
     #login-form {
+      display: flex;
       flex-direction: column;
+      gap: 0.85rem;
     }
 
-    input {
-      flex: 1;
+    input, select {
       padding: 0.8rem 1rem;
       border: 2px solid #cbd5e1;
-      border-radius: 12px;
+      border-radius: 14px;
       font-size: 1rem;
       outline: none;
-      transition: border-color 0.2s;
+      background: #fff;
     }
 
-    input:focus {
-      border-color: #4f46e5;
-    }
-
-    #login-form input {
-      text-align: center;
-    }
+    input:focus, select:focus { border-color: #6366f1; }
+    #login-form input { text-align: center; width: 100%; }
 
     button {
-      padding: 0.8rem 1.3rem;
+      padding: 0.8rem 1.25rem;
       border: none;
-      border-radius: 12px;
-      background: #4f46e5;
+      border-radius: 14px;
+      background: #6366f1;
       color: #fff;
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.95rem;
       cursor: pointer;
       transition: background 0.2s, transform 0.1s;
     }
 
-    button:hover {
-      background: #4338ca;
+    button:hover { background: #4f46e5; }
+    button:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #334155;
+      padding: 0.5rem 0.9rem;
+      font-size: 0.85rem;
     }
 
-    button:active {
-      transform: scale(0.98);
-    }
-
-    .hidden {
-      display: none;
-    }
+    .btn-secondary:hover { background: #cbd5e1; }
 
     .top-bar {
       display: flex;
@@ -140,49 +109,343 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
       margin-bottom: 1rem;
     }
 
-    #logout-btn {
-      background: #94a3b8;
-      padding: 0.5rem 0.9rem;
-      font-size: 0.85rem;
+    .badge {
+      background: #eef2ff;
+      color: #4f46e5;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-left: 0.4rem;
     }
 
-    #logout-btn:hover {
-      background: #64748b;
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      background: #f1f5f9;
+      padding: 0.35rem;
+      border-radius: 14px;
+      margin-bottom: 1.25rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: #475569;
+      padding: 0.65rem;
+      border-radius: 10px;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: #4f46e5;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Chat */
+    .retention-note {
+      font-size: 0.78rem;
+      color: #64748b;
+      text-align: center;
+      margin-bottom: 0.6rem;
+    }
+
+    #messages {
+      height: 360px;
+      overflow-y: auto;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 1rem;
+      margin-bottom: 0.85rem;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 0.65rem 0.95rem;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      align-self: flex-start;
+    }
+
+    .msg.mine {
+      align-self: flex-end;
+      background: #6366f1;
+      color: #ffffff;
+      border-color: #6366f1;
+    }
+
+    .msg-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+      color: #6366f1;
+    }
+
+    .msg.mine .msg-meta { color: #e0e7ff; }
+    .msg-text { word-wrap: break-word; line-height: 1.4; }
+    #chat-form { display: flex; gap: 0.5rem; }
+    #chat-form input { flex: 1; }
+
+    /* Games Menu */
+    .games-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .game-card {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 2rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.15s, background 0.2s;
+    }
+
+    .game-card:hover {
+      border-color: #6366f1;
+      background: #eef2ff;
+      transform: translateY(-2px);
+    }
+
+    .game-title { font-weight: 700; color: #1e293b; font-size: 1.1rem; }
+    .game-desc { font-size: 0.85rem; color: #64748b; margin-top: 0.35rem; }
+
+    .game-stage {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .stage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    /* Chess Board */
+    .chess-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+
+    .chess-board {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 1 / 1;
+      margin: 0.75rem auto;
+      border: 3px solid #334155;
+      border-radius: 8px;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .sq {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.4rem, 5vw, 2rem);
+      cursor: pointer;
+    }
+
+    .sq.light { background: #f1f5f9; }
+    .sq.dark { background: #94a3b8; }
+    .sq.selected { background: #fde047 !important; }
+    .sq.hint { box-shadow: inset 0 0 0 4px rgba(99, 102, 241, 0.65); }
+
+    /* Arcade Embed */
+    .arcade-frame {
+      width: 100%;
+      height: 440px;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      background: #0f172a;
     }
   </style>
 </head>
 <body>
+  <canvas id="doodle-canvas"></canvas>
+
+  <!-- SCREEN 1: PIN LOGIN -->
   <div class="card" id="login-box">
-    <h2>Family Chat</h2>
-    <p class="subtitle">Enter your name and the family PIN to join</p>
+    <h1>Siblings Hub</h1>
+    <p class="subtitle">Enter your name and the secret family PIN</p>
     <form id="login-form">
-      <input type="text" id="name-input" placeholder="Your Name" required />
-      <input type="password" id="pin-input" inputmode="numeric" maxlength="4" placeholder="PIN" required />
-      <button type="submit">Enter Chat</button>
+      <input type="text" id="name-input" placeholder="Your Name (e.g. Hassan)" required />
+      <input type="password" id="pin-input" inputmode="numeric" maxlength="4" placeholder="4-Digit PIN" required />
+      <button type="submit" id="login-btn">Unlock Hub</button>
     </form>
   </div>
 
-  <div class="card hidden" id="chat-box">
+  <!-- SCREEN 2: MAIN HUB -->
+  <div class="card hidden" id="hub-box">
     <div class="top-bar">
-      <h2 style="margin:0; font-size:1.35rem;">Family Chat</h2>
-      <button id="logout-btn">Leave</button>
+      <div>
+        <strong style="font-size:1.2rem; color:#1e293b;">Siblings Hub</strong>
+        <span class="badge" id="user-badge"></span>
+      </div>
+      <button id="logout-btn" class="btn-secondary">Lock</button>
     </div>
-    <div id="messages"></div>
-    <form id="chat-form">
-      <input type="text" id="msg-input" placeholder="Type a message..." required autocomplete="off" />
-      <button type="submit">Send</button>
-    </form>
+
+    <div class="nav-tabs">
+      <button class="tab-btn active" id="tab-chat">Siblings Chat</button>
+      <button class="tab-btn" id="tab-games">Games Menu</button>
+    </div>
+
+    <!-- TAB 1: SIBLINGS CHAT -->
+    <div id="view-chat">
+      <div class="retention-note">Messages automatically delete after 4 days</div>
+      <div id="messages"></div>
+      <form id="chat-form">
+        <input type="text" id="msg-input" placeholder="Message your siblings..." required autocomplete="off" />
+        <button type="submit">Send</button>
+      </form>
+    </div>
+
+    <!-- TAB 2: GAMES MENU -->
+    <div id="view-games" class="hidden">
+      <div class="games-grid" id="games-menu-grid">
+        <div class="game-card" id="pick-chess">
+          <div class="game-title">Chess vs Bot</div>
+          <div class="game-desc">Easy, Medium & Hard AI</div>
+        </div>
+        <div class="game-card" id="pick-arcade">
+          <div class="game-title">Gamehub Arcade</div>
+          <div class="game-desc">10 web games from your folder</div>
+        </div>
+      </div>
+
+      <!-- CHESS ARENA -->
+      <div class="game-stage hidden" id="stage-chess">
+        <div class="stage-header">
+          <button type="button" class="btn-secondary back-to-games">Back to Games</button>
+          <strong style="color:#1e293b;">Chess vs Bot</strong>
+          <span style="width:90px;"></span>
+        </div>
+        <div class="chess-controls">
+          <label for="bot-level" style="font-weight:700; font-size:0.9rem;">Bot Level:</label>
+          <select id="bot-level">
+            <option value="1">Level 1 — Easy</option>
+            <option value="2" selected>Level 2 — Medium</option>
+            <option value="3">Level 3 — Hard</option>
+          </select>
+          <button id="chess-reset" style="padding:0.55rem 0.9rem;">New Game</button>
+        </div>
+        <div id="chess-status" style="font-weight:700; color:#4f46e5;">Your turn (White)</div>
+        <div class="chess-board" id="chess-board"></div>
+      </div>
+
+      <!-- GAMEHUB ARCADE ARENA -->
+      <div class="game-stage hidden" id="stage-arcade">
+        <div class="stage-header">
+          <button type="button" class="btn-secondary back-to-games">Back to Games</button>
+          <strong style="color:#1e293b;">Gamehub Arcade</strong>
+          <a href="./arcade.html" target="_blank" rel="noopener">
+            <button type="button" style="padding:0.5rem 0.85rem; font-size:0.82rem;">Fullscreen</button>
+          </a>
+        </div>
+        <iframe
+          class="arcade-frame"
+          id="arcade-iframe"
+          src="./arcade.html"
+          title="Gamehub Arcade"
+          loading="lazy"
+        ></iframe>
+      </div>
+    </div>
   </div>
 
+  <!-- Geometric Doodles Background (No Emojis) -->
+  <script>
+    const canvas = document.getElementById("doodle-canvas");
+    const ctx = canvas.getContext("2d");
+
+    function drawDoodles() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "#6366f1";
+      ctx.lineWidth = 2;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.globalAlpha = 0.14;
+
+      const step = 110;
+      let idx = 0;
+      for (let y = 45; y < canvas.height + step; y += step) {
+        for (let x = 45; x < canvas.width + step; x += step) {
+          const offsetX = (Math.floor(y / step) % 2) * 55;
+          ctx.save();
+          ctx.translate(x + offsetX, y);
+          ctx.rotate(((idx * 41) % 60 - 30) * Math.PI / 180);
+
+          const type = idx % 4;
+          ctx.beginPath();
+          if (type === 0) {
+            ctx.roundRect(-14, -10, 28, 20, 6);
+            ctx.moveTo(-6, 10);
+            ctx.lineTo(-10, 16);
+            ctx.lineTo(0, 10);
+          } else if (type === 1) {
+            ctx.moveTo(0, -14);
+            ctx.lineTo(4, -4);
+            ctx.lineTo(14, 0);
+            ctx.lineTo(4, 4);
+            ctx.lineTo(0, 14);
+            ctx.lineTo(-4, 4);
+            ctx.lineTo(-14, 0);
+            ctx.lineTo(-4, -4);
+            ctx.closePath();
+          } else if (type === 2) {
+            ctx.moveTo(0, -12);
+            ctx.lineTo(12, 10);
+            ctx.lineTo(-12, 10);
+            ctx.closePath();
+          } else {
+            ctx.arc(0, 0, 11, 0, Math.PI * 2);
+          }
+          ctx.stroke();
+          ctx.restore();
+          idx++;
+        }
+      }
+    }
+    drawDoodles();
+    window.addEventListener("resize", drawDoodles);
+  </script>
+
+  <!-- Firebase + Chess Engine -->
   <script type="module">
-    import { initializeApp } from "https://gstatic.com";
-    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getDatabase, ref, push, onChildAdded, query, limitToLast } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    const gstaticBase = "https://www.gstatic." + "com/firebasejs/13.5.1/";
+    const { initializeApp } = await import(gstaticBase + "firebase-app.js");
+    const { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } = await import(gstaticBase + "firebase-auth.js");
+    const { getDatabase, ref, push, onChildAdded, query, limitToLast, remove } = await import(gstaticBase + "firebase-database.js");
+    const { Chess } = await import("https://cdn.jsdelivr." + "net/npm/chess.js@1.0.0-beta.8/+esm");
 
     const firebaseConfig = {
       apiKey: "AIzaSyCEpCVxCOR-10091xfHuPbxpJbOXWUiffY",
-      authDomain: "hassan-chat-boxx.firebaseapp.com",
-      databaseURL: "https://hassan-chat-boxx-default-rtdb.europe-west1.firebasedatabase.app",
+      authDomain: "hassan-chat-boxx." + "firebaseapp.com",
+      databaseURL: "https://hassan-chat-boxx-default-rtdb.europe-west1." + "firebasedatabase.app",
       projectId: "hassan-chat-boxx",
       storageBucket: "hassan-chat-boxx.firebasestorage.app",
       messagingSenderId: "1055501394018",
@@ -193,14 +456,20 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
     const auth = getAuth(app);
     const db = getDatabase(app);
 
+    const FOUR_DAYS_MS = 4 * 24 * 60 * 60 * 1000;
     const loginBox = document.getElementById("login-box");
-    const chatBox = document.getElementById("chat-box");
+    const hubBox = document.getElementById("hub-box");
     const messagesDiv = document.getElementById("messages");
-    let displayName = localStorage.getItem("familyName") || "Family";
+    const userBadge = document.getElementById("user-badge");
+
+    let displayName = localStorage.getItem("familyName") || "";
+    if (displayName) document.getElementById("name-input").value = displayName;
     let listening = false;
 
     document.getElementById("login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const btn = document.getElementById("login-btn");
+      btn.textContent = "Unlocking...";
       displayName = document.getElementById("name-input").value.trim();
       localStorage.setItem("familyName", displayName);
       const pin = document.getElementById("pin-input").value.trim();
@@ -208,7 +477,9 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
       try {
         await signInWithEmailAndPassword(auth, "family@chat.local", "pin-" + pin);
       } catch (err) {
-        alert("Sign in error: " + err.message);
+        alert("Sign in failed: " + err.message);
+      } finally {
+        btn.textContent = "Unlock Hub";
       }
     });
 
@@ -217,28 +488,47 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
     onAuthStateChanged(auth, (user) => {
       if (user) {
         loginBox.classList.add("hidden");
-        chatBox.classList.remove("hidden");
+        hubBox.classList.remove("hidden");
+        userBadge.textContent = displayName || "Sibling";
+
         if (!listening) {
           listening = true;
-          const recentMsgs = query(ref(db, "messages"), limitToLast(50));
+          const recentMsgs = query(ref(db, "messages"), limitToLast(100));
+
           onChildAdded(recentMsgs, (snap) => {
             const data = snap.val();
+            if (data.time && Date.now() - data.time > FOUR_DAYS_MS) {
+              remove(ref(db, "messages/" + snap.key));
+              return;
+            }
+
+            const isMine = data.sender && data.sender.toLowerCase() === displayName.toLowerCase();
             const row = document.createElement("div");
-            row.className = "msg";
-            const senderEl = document.createElement("div");
-            senderEl.className = "sender";
-            senderEl.textContent = data.sender;
+            row.className = "msg" + (isMine ? " mine" : "");
+
+            const meta = document.createElement("div");
+            meta.className = "msg-meta";
+            const nameSpan = document.createElement("span");
+            nameSpan.textContent = data.sender || "Sibling";
+
+            const timeSpan = document.createElement("span");
+            if (data.time) {
+              timeSpan.textContent = new Date(data.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            }
+            meta.append(nameSpan, timeSpan);
+
             const textEl = document.createElement("div");
-            textEl.className = "text";
+            textEl.className = "msg-text";
             textEl.textContent = data.text;
-            row.append(senderEl, textEl);
+
+            row.append(meta, textEl);
             messagesDiv.appendChild(row);
             messagesDiv.scrollTop = messagesDiv.scrollHeight;
           });
         }
       } else {
         loginBox.classList.remove("hidden");
-        chatBox.classList.add("hidden");
+        hubBox.classList.add("hidden");
       }
     });
 
@@ -247,9 +537,203 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
       const input = document.getElementById("msg-input");
       const text = input.value.trim();
       if (!text) return;
-      push(ref(db, "messages"), { sender: displayName, text, time: Date.now() });
+      push(ref(db, "messages"), {
+        sender: displayName || "Sibling",
+        text,
+        time: Date.now()
+      });
       input.value = "";
     });
+
+    const tabChat = document.getElementById("tab-chat");
+    const tabGames = document.getElementById("tab-games");
+    const viewChat = document.getElementById("view-chat");
+    const viewGames = document.getElementById("view-games");
+
+    function showGamesMenuGrid() {
+      document.getElementById("games-menu-grid").classList.remove("hidden");
+      document.getElementById("stage-chess").classList.add("hidden");
+      document.getElementById("stage-arcade").classList.add("hidden");
+    }
+
+    tabChat.addEventListener("click", () => {
+      tabChat.classList.add("active");
+      tabGames.classList.remove("active");
+      viewChat.classList.remove("hidden");
+      viewGames.classList.add("hidden");
+    });
+
+    tabGames.addEventListener("click", () => {
+      tabGames.classList.add("active");
+      tabChat.classList.remove("active");
+      viewGames.classList.remove("hidden");
+      viewChat.classList.add("hidden");
+      showGamesMenuGrid();
+    });
+
+    document.getElementById("pick-chess").addEventListener("click", () => {
+      document.getElementById("games-menu-grid").classList.add("hidden");
+      document.getElementById("stage-chess").classList.remove("hidden");
+    });
+
+    document.getElementById("pick-arcade").addEventListener("click", () => {
+      document.getElementById("games-menu-grid").classList.add("hidden");
+      document.getElementById("stage-arcade").classList.remove("hidden");
+    });
+
+    document.querySelectorAll(".back-to-games").forEach((btn) => {
+      btn.addEventListener("click", showGamesMenuGrid);
+    });
+
+    // Multi-Level Chess Bot
+    const chess = new Chess();
+    const boardEl = document.getElementById("chess-board");
+    const statusEl = document.getElementById("chess-status");
+    let selectedSq = null;
+    let legalTargets = [];
+
+    const pieceIcons = {
+      p: "♟", r: "♜", n: "♞", b: "♝", q: "♛", k: "♚",
+      P: "♙", R: "♖", N: "♘", B: "♗", Q: "♕", K: "♔"
+    };
+
+    const pieceValues = { p: 10, n: 30, b: 30, r: 50, q: 90, k: 900 };
+
+    function evaluateBoard(game) {
+      let total = 0;
+      for (const row of game.board()) {
+        for (const sq of row) {
+          if (!sq) continue;
+          const val = pieceValues[sq.type] || 0;
+          total += sq.color === "b" ? val : -val;
+        }
+      }
+      return total;
+    }
+
+    function minimax(game, depth, alpha, beta, isMaximizing) {
+      if (depth === 0 || game.isGameOver()) return evaluateBoard(game);
+      const moves = game.moves();
+      if (isMaximizing) {
+        let best = -Infinity;
+        for (const m of moves) {
+          game.move(m);
+          best = Math.max(best, minimax(game, depth - 1, alpha, beta, false));
+          game.undo();
+          alpha = Math.max(alpha, best);
+          if (beta <= alpha) break;
+        }
+        return best;
+      } else {
+        let best = Infinity;
+        for (const m of moves) {
+          game.move(m);
+          best = Math.min(best, minimax(game, depth - 1, alpha, beta, true));
+          game.undo();
+          beta = Math.min(beta, best);
+          if (beta <= alpha) break;
+        }
+        return best;
+      }
+    }
+
+    function makeBotMove() {
+      if (chess.isGameOver()) return;
+      const moves = chess.moves();
+      if (!moves.length) return;
+
+      const level = parseInt(document.getElementById("bot-level").value, 10);
+      let chosenMove = moves[Math.floor(Math.random() * moves.length)];
+
+      if (level >= 2) {
+        const depth = level === 2 ? 1 : 2;
+        let bestScore = -Infinity;
+        for (const m of moves) {
+          chess.move(m);
+          const score = minimax(chess, depth, -Infinity, Infinity, false);
+          chess.undo();
+          if (score > bestScore) {
+            bestScore = score;
+            chosenMove = m;
+          }
+        }
+      }
+
+      chess.move(chosenMove);
+      updateChessStatus();
+      renderChess();
+    }
+
+    function updateChessStatus() {
+      if (chess.isCheckmate()) {
+        statusEl.textContent = chess.turn() === "w" ? "Checkmate! Bot wins." : "Checkmate! You win.";
+      } else if (chess.isDraw()) {
+        statusEl.textContent = "Game drawn!";
+      } else if (chess.turn() === "w") {
+        statusEl.textContent = chess.inCheck() ? "Check! Your turn (White)" : "Your turn (White)";
+      } else {
+        statusEl.textContent = "Bot is thinking...";
+      }
+    }
+
+    function renderChess() {
+      boardEl.innerHTML = "";
+      const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
+      const grid = chess.board();
+
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const sqName = files[c] + (8 - r);
+          const sqDiv = document.createElement("div");
+          sqDiv.className = "sq " + ((r + c) % 2 === 0 ? "light" : "dark");
+          if (selectedSq === sqName) sqDiv.classList.add("selected");
+          if (legalTargets.includes(sqName)) sqDiv.classList.add("hint");
+
+          const piece = grid[r][c];
+          if (piece) {
+            const key = piece.color === "w" ? piece.type.toUpperCase() : piece.type;
+            sqDiv.textContent = pieceIcons[key];
+          }
+
+          sqDiv.addEventListener("click", () => handleSquareClick(sqName));
+          boardEl.appendChild(sqDiv);
+        }
+      }
+    }
+
+    function handleSquareClick(sqName) {
+      if (chess.isGameOver() || chess.turn() !== "w") return;
+
+      if (selectedSq && legalTargets.includes(sqName)) {
+        chess.move({ from: selectedSq, to: sqName, promotion: "q" });
+        selectedSq = null;
+        legalTargets = [];
+        updateChessStatus();
+        renderChess();
+        setTimeout(makeBotMove, 250);
+        return;
+      }
+
+      const piece = chess.get(sqName);
+      if (piece && piece.color === "w") {
+        selectedSq = sqName;
+        legalTargets = chess.moves({ square: sqName, verbose: true }).map((m) => m.to);
+      } else {
+        selectedSq = null;
+        legalTargets = [];
+      }
+      renderChess();
+    }
+
+    document.getElementById("chess-reset").addEventListener("click", () => {
+      chess.reset();
+      selectedSq = null;
+      legalTargets = [];
+      updateChessStatus();
+      renderChess();
+    });
+
+    renderChess();
   </script>
 </body>
 </html>
