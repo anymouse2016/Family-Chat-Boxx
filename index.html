@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family Chat</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 2rem auto; padding: 0 1rem; background: #f4f6f8; }
+    .card { background: #fff; padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    #messages { height: 360px; overflow-y: auto; border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; background: #fafafa; }
+    .msg { margin-bottom: 0.75rem; }
+    .sender { font-weight: bold; color: #1a73e8; font-size: 0.85rem; }
+    form { display: flex; gap: 0.5rem; }
+    input { flex: 1; padding: 0.65rem; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; }
+    button { padding: 0.65rem 1.2rem; border: none; border-radius: 8px; background: #1a73e8; color: #fff; font-weight: bold; cursor: pointer; }
+    .hidden { display: none; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="card" id="login-box">
+    <h2>Family Chat</h2>
+    <form id="login-form" style="flex-direction: column;">
+      <input type="text" id="name-input" placeholder="Your Name (e.g. Mum)" required />
+      <input type="password" id="pin-input" inputmode="numeric" maxlength="4" placeholder="Enter 4-Digit PIN" required />
+      <button type="submit">Enter Chat</button>
+    </form>
+  </div>
+
+  <div class="card hidden" id="chat-box">
+    <div class="top-bar">
+      <h2 style="margin:0;">Family Chat</h2>
+      <button id="logout-btn" style="background:#666;">Leave</button>
+    </div>
+    <div id="messages"></div>
+    <form id="chat-form">
+      <input type="text" id="msg-input" placeholder="Type a message..." required autocomplete="off" />
+      <button type="submit">Send</button>
+    </form>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://gstatic.com";
+    import { getDatabase, ref, push, onChildAdded, query, limitToLast } from "https://gstatic.com";
+
+    // PASTE YOUR FIREBASE CONFIG HERE
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_firebaseapp.com",
+      databaseURL: "https://YOUR_firebaseio.com",
+      projectId: "YOUR_PROJECT",
+      storageBucket: "YOUR_appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const loginBox = document.getElementById("login-box");
+    const chatBox = document.getElementById("chat-box");
+    const messagesDiv = document.getElementById("messages");
+    let displayName = localStorage.getItem("familyName") || "Family";
+    let listening = false;
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      displayName = document.getElementById("name-input").value.trim();
+      localStorage.setItem("familyName", displayName);
+      const pin = document.getElementById("pin-input").value.trim();
+
+      try {
+        await signInWithEmailAndPassword(auth, "family@chat.local", "pin-" + pin);
+      } catch (err) {
+        alert("Wrong PIN. Please try again.");
+      }
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loginBox.classList.add("hidden");
+        chatBox.classList.remove("hidden");
+        if (!listening) {
+          listening = true;
+          const recentMsgs = query(ref(db, "messages"), limitToLast(50));
+          onChildAdded(recentMsgs, (snap) => {
+            const data = snap.val();
+            const row = document.createElement("div");
+            row.className = "msg";
+            const senderEl = document.createElement("div");
+            senderEl.className = "sender";
+            senderEl.textContent = data.sender;
+            const textEl = document.createElement("div");
+            textEl.textContent = data.text;
+            row.append(senderEl, textEl);
+            messagesDiv.appendChild(row);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+          });
+        }
+      } else {
+        loginBox.classList.remove("hidden");
+        chatBox.classList.add("hidden");
+      }
+    });
+
+    document.getElementById("chat-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("msg-input");
+      const text = input.value.trim();
+      if (!text) return;
+      push(ref(db, "messages"), { sender: displayName, text, time: Date.now() });
+      input.value = "";
+    });
+  </script>
+</body>
+</html>
