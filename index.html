@@ -85,7 +85,7 @@ button:hover{background:#4f46e5}.sec{background:var(--sbg);color:var(--stxt);pad
 
 <div class="card" id="login-box">
   <h1>Siblings Hub</h1><p class="sub">Enter your name and the secret family PIN</p>
-  <form id="login-form"><input type="text" id="name-inp" placeholder="Your Name (e.g. Hassan)" required/><input type="password" id="pin-inp" inputmode="numeric" maxlength="4" placeholder="4-Digit PIN" required/><button type="submit" id="lbtn">Unlock Hub</button></form>
+  <form id="login-form" onsubmit="return false"><input type="text" id="name-inp" placeholder="Your Name (e.g. Hassan)" required/><input type="password" id="pin-inp" inputmode="numeric" maxlength="4" placeholder="4-Digit PIN" required/><button type="submit" id="lbtn">Unlock Hub</button></form>
 </div>
 
 <div class="card hidden" id="hub-box">
@@ -300,11 +300,14 @@ document.getElementById("login-form").onsubmit=async e=>{
   dname=nm;localStorage.setItem("familyName",dname);
   try{
     await signInWithEmailAndPassword(auth,"family@chat.local","pin-"+pin);
-    const snap=await get(ref(db,"allowedUsers"));
-    const list=snap.val()||{};
-    if(Object.keys(list).length&&!list[n2k(nm)]){await forceLogout();alert("Access denied: Ask Admin to add your name.");return;}
+    try{
+      const snap=await get(ref(db,"allowedUsers"));
+      const list=snap.val()||{};
+      if(Object.keys(list).length&&!list[n2k(nm)]){await forceLogout();alert("Access denied: Ask Admin to add your name.");return;}
+    }catch(dbErr){}
   }catch(er){dname="";localStorage.removeItem("familyName");alert("Sign in failed: "+er.message);}finally{b.textContent="Unlock Hub";}
 };
+
 
 async function forceLogout(){
   await lvVoice();document.getElementById("aframe").src="";hbox.classList.remove("wide","cinema");
