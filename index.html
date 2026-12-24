@@ -5,6 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Siblings Hub</title>
   <style>
+    :root {
+      --bg-page: #f0f4ff;
+      --bg-card: rgba(255, 255, 255, 0.96);
+      --bg-sub: #f8fafc;
+      --bg-input: #ffffff;
+      --bg-tab-bar: #f1f5f9;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --border-input: #cbd5e1;
+      --btn-sec-bg: #e2e8f0;
+      --btn-sec-text: #334155;
+      --doodle-color: #6366f1;
+    }
+
+    body.dark {
+      --bg-page: #0b1120;
+      --bg-card: rgba(30, 41, 59, 0.96);
+      --bg-sub: #0f172a;
+      --bg-input: #1e293b;
+      --bg-tab-bar: #0f172a;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --border-input: #475569;
+      --btn-sec-bg: #334155;
+      --btn-sec-text: #f8fafc;
+      --doodle-color: #818cf8;
+    }
+
     * { box-sizing: border-box; }
 
     body {
@@ -15,8 +45,10 @@
       justify-content: center;
       padding: 3.5rem 1rem 1rem;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: #f0f4ff;
+      background: var(--bg-page);
+      color: var(--text-main);
       overflow-x: hidden;
+      transition: background 0.2s, color 0.2s;
     }
 
     .beta-banner {
@@ -57,8 +89,6 @@
       margin-left: 0.4rem;
     }
 
-    .beta-close:hover { background: rgba(255, 255, 255, 0.35); }
-
     #doodle-canvas {
       position: fixed;
       inset: 0;
@@ -73,12 +103,12 @@
       z-index: 1;
       width: 100%;
       max-width: 680px;
-      background: rgba(255, 255, 255, 0.96);
+      background: var(--bg-card);
       backdrop-filter: blur(10px);
       padding: 1.75rem;
       border-radius: 24px;
-      box-shadow: 0 16px 40px rgba(30, 41, 59, 0.14);
-      border: 2px solid #e2e8f0;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+      border: 2px solid var(--border-color);
     }
 
     .hidden { display: none !important; }
@@ -90,12 +120,12 @@
 
     h1 {
       margin: 0 0 0.35rem;
-      color: #1e293b;
+      color: var(--text-main);
       font-size: 1.75rem;
     }
 
     .subtitle {
-      color: #64748b;
+      color: var(--text-muted);
       font-size: 0.95rem;
       margin: 0 0 1.5rem;
     }
@@ -108,11 +138,12 @@
 
     input, select {
       padding: 0.8rem 1rem;
-      border: 2px solid #cbd5e1;
+      border: 2px solid var(--border-input);
       border-radius: 14px;
       font-size: 1rem;
       outline: none;
-      background: #fff;
+      background: var(--bg-input);
+      color: var(--text-main);
     }
 
     input:focus, select:focus { border-color: #6366f1; }
@@ -134,13 +165,22 @@
     button:active { transform: scale(0.98); }
 
     .btn-secondary {
-      background: #e2e8f0;
-      color: #334155;
+      background: var(--btn-sec-bg);
+      color: var(--btn-sec-text);
       padding: 0.5rem 0.85rem;
       font-size: 0.82rem;
     }
 
-    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-secondary:hover { opacity: 0.9; }
+
+    .btn-danger {
+      background: #ef4444;
+      color: #fff;
+      padding: 0.55rem 0.9rem;
+      font-size: 0.85rem;
+    }
+
+    .btn-danger:hover { background: #dc2626; }
 
     .top-bar {
       display: flex;
@@ -165,7 +205,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 0.5rem;
-      background: #f1f5f9;
+      background: var(--bg-tab-bar);
       padding: 0.35rem;
       border-radius: 14px;
       margin-bottom: 1.25rem;
@@ -173,20 +213,21 @@
 
     .tab-btn {
       background: transparent;
-      color: #475569;
+      color: var(--text-muted);
       padding: 0.65rem;
       border-radius: 10px;
     }
 
     .tab-btn.active {
-      background: #ffffff;
-      color: #4f46e5;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+      background: var(--bg-input);
+      color: #6366f1;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
     }
 
+    /* Chat */
     .retention-note {
       font-size: 0.78rem;
-      color: #64748b;
+      color: var(--text-muted);
       text-align: center;
       margin-bottom: 0.6rem;
     }
@@ -194,11 +235,11 @@
     #messages {
       height: 350px;
       overflow-y: auto;
-      border: 2px solid #e2e8f0;
+      border: 2px solid var(--border-color);
       border-radius: 16px;
       padding: 1rem;
       margin-bottom: 0.85rem;
-      background: #f8fafc;
+      background: var(--bg-sub);
       display: flex;
       flex-direction: column;
       gap: 0.65rem;
@@ -208,8 +249,9 @@
       max-width: 82%;
       padding: 0.65rem 0.95rem;
       border-radius: 16px;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
       align-self: flex-start;
     }
 
@@ -235,6 +277,7 @@
     #chat-form { display: flex; gap: 0.5rem; }
     #chat-form input { flex: 1; }
 
+    /* Games Menu */
     .games-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -242,27 +285,26 @@
     }
 
     .game-card {
-      background: #f8fafc;
-      border: 2px solid #e2e8f0;
+      background: var(--bg-sub);
+      border: 2px solid var(--border-color);
       border-radius: 18px;
       padding: 2rem 1rem;
       text-align: center;
       cursor: pointer;
-      transition: border-color 0.2s, transform 0.15s, background 0.2s;
+      transition: border-color 0.2s, transform 0.15s;
     }
 
     .game-card:hover {
       border-color: #6366f1;
-      background: #eef2ff;
       transform: translateY(-2px);
     }
 
-    .game-title { font-weight: 700; color: #1e293b; font-size: 1.1rem; }
-    .game-desc { font-size: 0.85rem; color: #64748b; margin-top: 0.35rem; }
+    .game-title { font-weight: 700; color: var(--text-main); font-size: 1.1rem; }
+    .game-desc { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.35rem; }
 
     .game-stage {
-      background: #f8fafc;
-      border: 2px solid #e2e8f0;
+      background: var(--bg-sub);
+      border: 2px solid var(--border-color);
       border-radius: 16px;
       padding: 1rem;
       text-align: center;
@@ -274,9 +316,10 @@
       align-items: center;
       margin-bottom: 0.85rem;
       padding-bottom: 0.65rem;
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid var(--border-color);
     }
 
+    /* Fixed Square Chess Board */
     .chess-controls {
       display: flex;
       justify-content: center;
@@ -311,12 +354,57 @@
       font-size: 1.75rem;
       line-height: 1;
       cursor: pointer;
+      color: #0f172a;
     }
 
     .sq.light { background: #f1f5f9; }
     .sq.dark { background: #94a3b8; }
     .sq.selected { background: #fde047 !important; }
     .sq.hint { box-shadow: inset 0 0 0 4px rgba(99, 102, 241, 0.65); }
+
+    /* Settings Panel */
+    .settings-panel {
+      background: var(--bg-sub);
+      border: 2px solid var(--border-color);
+      border-radius: 18px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .setting-label {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .setting-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    .toggle-switch {
+      width: 46px;
+      height: 26px;
+      accent-color: #6366f1;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -343,61 +431,143 @@
   <div class="card hidden" id="hub-box">
     <div class="top-bar">
       <div>
-        <strong style="font-size:1.2rem; color:#1e293b;">Siblings Hub</strong>
+        <strong style="font-size:1.2rem;">Siblings Hub</strong>
         <span class="badge" id="user-badge"></span>
       </div>
       <div style="display:flex; gap:0.4rem;">
-        <button type="button" id="notify-btn" class="btn-secondary">Enable Alerts</button>
+        <button type="button" id="settings-toggle-btn" class="btn-secondary">Settings</button>
         <button type="button" id="logout-btn" class="btn-secondary">Log Out</button>
       </div>
     </div>
 
-    <div class="nav-tabs">
-      <button type="button" class="tab-btn active" id="tab-chat">Siblings Chat</button>
-      <button type="button" class="tab-btn" id="tab-games">Games Menu</button>
-    </div>
-
-    <!-- TAB 1: SIBLINGS CHAT -->
-    <div id="view-chat">
-      <div class="retention-note">Messages automatically delete after 4 days</div>
-      <div id="messages"></div>
-      <form id="chat-form">
-        <input type="text" id="msg-input" placeholder="Message your siblings..." required autocomplete="off" />
-        <button type="submit">Send</button>
-      </form>
-    </div>
-
-    <!-- TAB 2: GAMES MENU -->
-    <div id="view-games" class="hidden">
-      <div class="games-grid" id="games-menu-grid">
-        <div class="game-card" id="pick-chess">
-          <div class="game-title">Chess vs Bot</div>
-          <div class="game-desc">Easy, Medium & Hard AI</div>
-        </div>
-        <div class="game-card" id="pick-arcade">
-          <div class="game-title">Gamehub Arcade</div>
-          <div class="game-desc">Open 10 games in this tab</div>
-        </div>
+    <!-- SETTINGS MENU VIEW -->
+    <div id="view-settings" class="hidden">
+      <div class="stage-header" style="margin-bottom:1rem;">
+        <button type="button" id="close-settings-btn" class="btn-secondary">Back</button>
+        <strong>Hub Settings</strong>
+        <span style="width:60px;"></span>
       </div>
 
-      <!-- CHESS ARENA -->
-      <div class="game-stage hidden" id="stage-chess">
-        <div class="stage-header">
-          <button type="button" class="btn-secondary back-to-games">Back to Games</button>
-          <strong style="color:#1e293b;">Chess vs Bot</strong>
-          <span style="width:90px;"></span>
+      <div class="settings-panel">
+        <!-- Dark Mode -->
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Dark Mode</div>
+            <div class="setting-sub">Switch between light and dark theme across Hub & Arcade</div>
+          </div>
+          <input type="checkbox" id="dark-mode-toggle" class="toggle-switch" />
         </div>
-        <div class="chess-controls">
-          <label for="bot-level" style="font-weight:700; font-size:0.9rem;">Bot Level:</label>
-          <select id="bot-level">
-            <option value="1">Level 1 — Easy</option>
-            <option value="2" selected>Level 2 — Medium</option>
-            <option value="3">Level 3 — Hard</option>
-          </select>
-          <button type="button" id="chess-reset" style="padding:0.55rem 0.9rem;">New Game</button>
+
+        <!-- Sound Alerts -->
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Sound Alerts</div>
+            <div class="setting-sub">Play a chime when a sibling sends a new message</div>
+          </div>
+          <input type="checkbox" id="sound-toggle" class="toggle-switch" checked />
         </div>
-        <div id="chess-status" style="font-weight:700; color:#4f46e5;">Your turn (White)</div>
-        <div class="chess-board" id="chess-board"></div>
+
+        <!-- Chime Selector + Test -->
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Notification Chime</div>
+            <div class="setting-sub">Choose your alert sound</div>
+          </div>
+          <div style="display:flex; gap:0.4rem; align-items:center;">
+            <select id="chime-select" style="padding:0.45rem 0.7rem; font-size:0.88rem;">
+              <option value="ding">Classic Ding</option>
+              <option value="pop">Double Pop</option>
+              <option value="arcade">Retro Arcade</option>
+              <option value="bell">Gentle Bell</option>
+            </select>
+            <button type="button" id="test-chime-btn" class="btn-secondary">Test</button>
+          </div>
+        </div>
+
+        <!-- Browser Popups -->
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Browser Pop-Up Alerts</div>
+            <div class="setting-sub" id="notif-status-text">Show system banner when tab is minimized</div>
+          </div>
+          <button type="button" id="req-notif-btn" class="btn-secondary">Allow Pop-Ups</button>
+        </div>
+
+        <!-- Change Display Name -->
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Your Display Name</div>
+            <div class="setting-sub">Update your name on this shared device</div>
+          </div>
+          <div style="display:flex; gap:0.4rem;">
+            <input type="text" id="settings-name-input" style="padding:0.45rem 0.7rem; font-size:0.88rem; width:140px;" />
+            <button type="button" id="save-name-btn" class="btn-secondary">Save</button>
+          </div>
+        </div>
+
+        <!-- Essentials / Housekeeping -->
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Device Housekeeping</div>
+            <div class="setting-sub">Clear visible messages on screen or reset local preferences</div>
+          </div>
+          <div style="display:flex; gap:0.4rem;">
+            <button type="button" id="clear-screen-btn" class="btn-secondary">Clear Screen</button>
+            <button type="button" id="reset-prefs-btn" class="btn-danger">Reset Settings</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN TABS & CONTENT -->
+    <div id="main-hub-content">
+      <div class="nav-tabs">
+        <button type="button" class="tab-btn active" id="tab-chat">Siblings Chat</button>
+        <button type="button" class="tab-btn" id="tab-games">Games Menu</button>
+      </div>
+
+      <!-- TAB 1: SIBLINGS CHAT -->
+      <div id="view-chat">
+        <div class="retention-note">Messages automatically delete after 4 days</div>
+        <div id="messages"></div>
+        <form id="chat-form">
+          <input type="text" id="msg-input" placeholder="Message your siblings..." required autocomplete="off" />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+
+      <!-- TAB 2: GAMES MENU -->
+      <div id="view-games" class="hidden">
+        <div class="games-grid" id="games-menu-grid">
+          <div class="game-card" id="pick-chess">
+            <div class="game-title">Chess vs Bot</div>
+            <div class="game-desc">Easy, Medium & Hard AI</div>
+          </div>
+          <div class="game-card" id="pick-arcade">
+            <div class="game-title">Gamehub Arcade</div>
+            <div class="game-desc">Open 10 games in this tab</div>
+          </div>
+        </div>
+
+        <!-- CHESS ARENA -->
+        <div class="game-stage hidden" id="stage-chess">
+          <div class="stage-header">
+            <button type="button" class="btn-secondary back-to-games">Back to Games</button>
+            <strong>Chess vs Bot</strong>
+            <span style="width:90px;"></span>
+          </div>
+          <div class="chess-controls">
+            <label for="bot-level" style="font-weight:700; font-size:0.9rem;">Bot Level:</label>
+            <select id="bot-level">
+              <option value="1">Level 1 — Easy</option>
+              <option value="2" selected>Level 2 — Medium</option>
+              <option value="3">Level 3 — Hard</option>
+            </select>
+            <button type="button" id="chess-reset" style="padding:0.55rem 0.9rem;">New Game</button>
+          </div>
+          <div id="chess-status" style="font-weight:700; color:#6366f1;">Your turn (White)</div>
+          <div class="chess-board" id="chess-board"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -411,11 +581,12 @@
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.strokeStyle = "#6366f1";
+      const isDark = document.body.classList.contains("dark");
+      ctx.strokeStyle = isDark ? "#818cf8" : "#6366f1";
       ctx.lineWidth = 2;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      ctx.globalAlpha = 0.14;
+      ctx.globalAlpha = isDark ? 0.12 : 0.14;
 
       const step = 110;
       let idx = 0;
@@ -457,11 +628,12 @@
         }
       }
     }
+    window.drawDoodles = drawDoodles;
     drawDoodles();
     window.addEventListener("resize", drawDoodles);
   </script>
 
-  <!-- Firebase + Notifications + Chess Engine -->
+  <!-- Firebase + Settings + Chimes + Chess Engine -->
   <script type="module">
     const gstaticBase = "https://www.gstatic." + "com/firebasejs/13.5.1/";
     const { initializeApp } = await import(gstaticBase + "firebase-app.js");
@@ -492,41 +664,169 @@
     let displayName = sessionStorage.getItem("familyName") || "";
     if (displayName) document.getElementById("name-input").value = displayName;
     let listening = false;
-
-    let alertsEnabled = ("Notification" in window) && Notification.permission === "granted";
     let unreadCount = 0;
-    const notifyBtn = document.getElementById("notify-btn");
-    if (alertsEnabled) notifyBtn.textContent = "Alerts On";
 
-    notifyBtn.addEventListener("click", async () => {
+    // Load Saved Settings
+    const darkToggle = document.getElementById("dark-mode-toggle");
+    const soundToggle = document.getElementById("sound-toggle");
+    const chimeSelect = document.getElementById("chime-select");
+    const notifStatusText = document.getElementById("notif-status-text");
+
+    if (localStorage.getItem("hubDark") === "true") {
+      document.body.classList.add("dark");
+      darkToggle.checked = true;
+      window.drawDoodles();
+    }
+
+    if (localStorage.getItem("hubSound") === "false") {
+      soundToggle.checked = false;
+    }
+
+    const savedChime = localStorage.getItem("hubChime") || "ding";
+    chimeSelect.value = savedChime;
+
+    if (("Notification" in window) && Notification.permission === "granted") {
+      notifStatusText.textContent = "Browser pop-ups are currently ON";
+    }
+
+    // Settings Listeners
+    darkToggle.addEventListener("change", () => {
+      document.body.classList.toggle("dark", darkToggle.checked);
+      localStorage.setItem("hubDark", darkToggle.checked);
+      window.drawDoodles();
+    });
+
+    soundToggle.addEventListener("change", () => {
+      localStorage.setItem("hubSound", soundToggle.checked);
+    });
+
+    chimeSelect.addEventListener("change", () => {
+      localStorage.setItem("hubChime", chimeSelect.value);
+      playChime(chimeSelect.value, true);
+    });
+
+    document.getElementById("test-chime-btn").addEventListener("click", () => {
+      playChime(chimeSelect.value, true);
+    });
+
+    document.getElementById("req-notif-btn").addEventListener("click", async () => {
       if (!("Notification" in window)) {
         alert("This browser does not support pop-up notifications.");
         return;
       }
       const perm = await Notification.requestPermission();
       if (perm === "granted") {
-        alertsEnabled = true;
-        notifyBtn.textContent = "Alerts On";
-        playChime();
+        notifStatusText.textContent = "Browser pop-ups are currently ON";
+        playChime(chimeSelect.value, true);
       } else {
-        alert("Notifications were blocked in browser settings.");
+        notifStatusText.textContent = "Pop-ups blocked by browser settings";
       }
     });
 
-    function playChime() {
+    document.getElementById("save-name-btn").addEventListener("click", () => {
+      const newName = document.getElementById("settings-name-input").value.trim();
+      if (!newName) return;
+      displayName = newName;
+      sessionStorage.setItem("familyName", displayName);
+      userBadge.textContent = displayName;
+      alert("Display name updated to " + displayName);
+    });
+
+    document.getElementById("clear-screen-btn").addEventListener("click", () => {
+      messagesDiv.innerHTML = "";
+    });
+
+    document.getElementById("reset-prefs-btn").addEventListener("click", () => {
+      localStorage.removeItem("hubDark");
+      localStorage.removeItem("hubSound");
+      localStorage.removeItem("hubChime");
+      document.body.classList.remove("dark");
+      darkToggle.checked = false;
+      soundToggle.checked = true;
+      chimeSelect.value = "ding";
+      window.drawDoodles();
+      alert("Settings reset to default.");
+    });
+
+    // Toggle Settings View
+    const viewSettings = document.getElementById("view-settings");
+    const mainHubContent = document.getElementById("main-hub-content");
+
+    document.getElementById("settings-toggle-btn").addEventListener("click", () => {
+      const isHidden = viewSettings.classList.contains("hidden");
+      if (isHidden) {
+        document.getElementById("settings-name-input").value = displayName;
+        viewSettings.classList.remove("hidden");
+        mainHubContent.classList.add("hidden");
+      } else {
+        viewSettings.classList.add("hidden");
+        mainHubContent.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("close-settings-btn").addEventListener("click", () => {
+      viewSettings.classList.add("hidden");
+      mainHubContent.classList.remove("hidden");
+    });
+
+    // 4 Built-in Chimes
+    function playChime(type = "ding", force = false) {
+      if (!force && !soundToggle.checked) return;
       try {
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(1320, audioCtx.currentTime + 0.12);
-        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.35);
+        const now = audioCtx.currentTime;
+
+        if (type === "pop") {
+          [600, 900].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + i * 0.11);
+            gain.gain.setValueAtTime(0.18, now + i * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.12);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.11);
+            osc.stop(now + i * 0.11 + 0.12);
+          });
+        } else if (type === "arcade") {
+          [523, 659, 784, 1046].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "square";
+            osc.frequency.setValueAtTime(freq, now + i * 0.07);
+            gain.gain.setValueAtTime(0.08, now + i * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.09);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.07);
+            osc.stop(now + i * 0.07 + 0.09);
+          });
+        } else if (type === "bell") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(1046.5, now);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.65);
+        } else {
+          // Classic Ding
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.exponentialRampToValueAtTime(1320, now + 0.12);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        }
       } catch (e) {}
     }
 
@@ -537,6 +837,7 @@
       }
     });
 
+    // Login
     document.getElementById("login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("login-btn");
@@ -554,6 +855,7 @@
       }
     });
 
+    // Log Out
     document.getElementById("logout-btn").addEventListener("click", async () => {
       sessionStorage.removeItem("familyName");
       localStorage.removeItem("familyName");
@@ -561,10 +863,13 @@
       document.getElementById("name-input").value = "";
       document.getElementById("pin-input").value = "";
       messagesDiv.innerHTML = "";
+      viewSettings.classList.add("hidden");
+      mainHubContent.classList.remove("hidden");
       listening = false;
       await signOut(auth);
     });
 
+    // Auth State & 4-Day Auto-Delete
     onAuthStateChanged(auth, (user) => {
       if (user) {
         loginBox.classList.add("hidden");
@@ -609,8 +914,8 @@
             if (!isMine && isRecent && document.hidden) {
               unreadCount++;
               document.title = `(${unreadCount}) New Message - Siblings Hub`;
-              playChime();
-              if (alertsEnabled && Notification.permission === "granted") {
+              playChime(chimeSelect.value);
+              if (("Notification" in window) && Notification.permission === "granted") {
                 const n = new Notification(`New message from ${data.sender || "Sibling"}`, {
                   body: data.text
                 });
@@ -628,6 +933,7 @@
       }
     });
 
+    // Send Message
     document.getElementById("chat-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const input = document.getElementById("msg-input");
@@ -641,6 +947,7 @@
       input.value = "";
     });
 
+    // Tabs & Same-Tab Arcade Link
     const tabChat = document.getElementById("tab-chat");
     const tabGames = document.getElementById("tab-games");
     const viewChat = document.getElementById("view-chat");
@@ -671,7 +978,6 @@
       document.getElementById("stage-chess").classList.remove("hidden");
     });
 
-    // Opens arcade.html in the SAME single tab
     document.getElementById("pick-arcade").addEventListener("click", () => {
       window.location.href = "./arcade.html";
     });
