@@ -221,6 +221,7 @@ window.drawD=drawD;drawD();addEventListener("resize",drawD);
       storageBucket: "hassan-chat-boxx.firebasestorage.app",
       messagingSenderId: "1055501394018",
       appId: "1:1055501394018:web:810f7435de56ec7eb1b13b"
+     });
 const auth=getAuth(app),db=getDatabase(app),DAY4=3456e5;
 const lbox=document.getElementById("login-box"),hbox=document.getElementById("hub-box"),mdiv=document.getElementById("msgs"),ubdg=document.getElementById("ubadge"),hav=document.getElementById("hav");
 let dname=localStorage.getItem("familyName")||"",lst=false,unr=0,allowedMap={};
@@ -315,6 +316,7 @@ document.getElementById("login-form").onsubmit=async e=>{
     }catch(dbErr){}
   }catch(er){dname="";localStorage.removeItem("familyName");alert("Sign in failed: "+er.message);}finally{b.textContent="Unlock Hub";}
 };
+
 
 
 async function forceLogout(){
