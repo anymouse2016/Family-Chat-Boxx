@@ -1,698 +1,231 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Siblings Hub</title>
-  <style>
-    :root { --bg-page:#f0f4ff; --bg-card:rgba(255,255,255,.96); --bg-sub:#f8fafc; --bg-input:#fff; --bg-tab:#f1f5f9; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; --in-border:#cbd5e1; --sec-bg:#e2e8f0; --sec-txt:#334155; }
-    body.dark { --bg-page:#0b1120; --bg-card:rgba(30,41,59,.96); --bg-sub:#0f172a; --bg-input:#1e293b; --bg-tab:#0f172a; --text:#f8fafc; --muted:#94a3b8; --border:#334155; --in-border:#475569; --sec-bg:#334155; --sec-txt:#f8fafc; }
-    * { box-sizing:border-box; }
-    body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:3.5rem 1rem 1rem; font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg-page); color:var(--text); overflow-x:hidden; }
-    .beta-banner { position:fixed; top:0; left:0; right:0; z-index:100; background:linear-gradient(90deg,#4f46e5,#7c3aed); color:#fff; padding:.45rem 1rem; font-size:.85rem; display:flex; align-items:center; justify-content:center; gap:.6rem; }
-    .beta-pill { background:#fde047; color:#1e293b; font-weight:800; font-size:.72rem; padding:.15rem .5rem; border-radius:6px; }
-    .beta-close { background:rgba(255,255,255,.2); color:#fff; border:none; border-radius:6px; padding:.15rem .55rem; font-size:.75rem; cursor:pointer; }
-    #top-toast { position:fixed; top:52px; right:16px; z-index:9999; max-width:330px; width:calc(100vw - 32px); background:#1e293b; color:#f8fafc; border:2px solid #6366f1; border-radius:16px; padding:.85rem 1rem; box-shadow:0 12px 28px rgba(0,0,0,.35); display:none; flex-direction:column; gap:.3rem; }
-    #top-toast.show { display:flex; }
-    .toast-header { display:flex; justify-content:space-between; align-items:center; font-size:.78rem; font-weight:700; color:#a5b4fc; }
-    #doodle-canvas { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
-    .card { position:relative; z-index:1; width:100%; max-width:700px; background:var(--bg-card); backdrop-filter:blur(10px); padding:1.75rem; border-radius:24px; box-shadow:0 16px 40px rgba(0,0,0,.18); border:2px solid var(--border); }
-    .hidden { display:none !important; }
-    #login-box { max-width:400px; text-align:center; }
-    h1 { margin:0 0 .35rem; font-size:1.75rem; }
-    .subtitle { color:var(--muted); font-size:.95rem; margin:0 0 1.5rem; }
-    #login-form { display:flex; flex-direction:column; gap:.85rem; }
-    input, select { padding:.8rem 1rem; border:2px solid var(--in-border); border-radius:14px; font-size:1rem; outline:none; background:var(--bg-input); color:var(--text); }
-    input:focus, select:focus { border-color:#6366f1; }
-    #login-form input { text-align:center; width:100%; }
-    button { padding:.8rem 1.25rem; border:none; border-radius:14px; background:#6366f1; color:#fff; font-weight:700; font-size:.95rem; cursor:pointer; }
-    button:hover { background:#4f46e5; }
-    .btn-secondary { background:var(--sec-bg); color:var(--sec-txt); padding:.5rem .85rem; font-size:.82rem; }
-    .btn-green { background:#16a34a; color:#fff; }
-    .btn-danger { background:#ef4444; color:#fff; padding:.55rem .9rem; font-size:.85rem; }
-    .top-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem; margin-bottom:1rem; }
-    .user-pill { display:inline-flex; align-items:center; gap:.45rem; background:#eef2ff; color:#4f46e5; padding:.22rem .7rem .22rem .28rem; border-radius:999px; font-size:.82rem; font-weight:700; margin-left:.45rem; }
-    .avatar-circle { width:34px; height:34px; border-radius:999px; background:#6366f1; color:#fff; display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:.85rem; overflow:hidden; flex-shrink:0; border:2px solid var(--border); }
-    .avatar-circle.small { width:24px; height:24px; font-size:.72rem; border-width:1px; }
-    .avatar-circle img, .avatar-circle svg { width:100%; height:100%; object-fit:cover; display:block; }
-    .avatar-circle svg { padding:5px; }
-    .avatar-circle.small svg { padding:3px; }
-    .nav-tabs { display:grid; grid-template-columns:1fr 1fr 1fr; gap:.4rem; background:var(--bg-tab); padding:.35rem; border-radius:14px; margin-bottom:1.25rem; }
-    .tab-btn { background:transparent; color:var(--muted); padding:.65rem .4rem; border-radius:10px; font-size:.9rem; }
-    .tab-btn.active { background:var(--bg-input); color:#6366f1; box-shadow:0 2px 6px rgba(0,0,0,.08); }
-    .retention-note { font-size:.78rem; color:var(--muted); text-align:center; margin-bottom:.6rem; }
-    #messages { height:350px; overflow-y:auto; border:2px solid var(--border); border-radius:16px; padding:1rem; margin-bottom:.85rem; background:var(--bg-sub); display:flex; flex-direction:column; gap:.65rem; }
-    .msg-row-wrap { display:flex; align-items:flex-end; gap:.5rem; max-width:86%; align-self:flex-start; }
-    .msg-row-wrap.mine { align-self:flex-end; flex-direction:row-reverse; }
-    .msg { padding:.65rem .95rem; border-radius:16px; background:var(--bg-input); color:var(--text); border:1px solid var(--border); }
-    .msg-row-wrap.mine .msg { background:#6366f1; color:#fff; border-color:#6366f1; }
-    .msg-meta { display:flex; justify-content:space-between; gap:.75rem; font-size:.75rem; font-weight:700; margin-bottom:.2rem; color:#6366f1; }
-    .msg-row-wrap.mine .msg-meta { color:#e0e7ff; }
-    .msg-text { word-wrap:break-word; line-height:1.4; }
-    #chat-form { display:flex; gap:.5rem; }
-    #chat-form input { flex:1; }
-    .games-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
-    .game-card { background:var(--bg-sub); border:2px solid var(--border); border-radius:18px; padding:2rem 1rem; text-align:center; cursor:pointer; }
-    .game-card:hover { border-color:#6366f1; }
-    .game-title { font-weight:700; font-size:1.1rem; }
-    .game-desc { font-size:.85rem; color:var(--muted); margin-top:.35rem; }
-    .game-stage { background:var(--bg-sub); border:2px solid var(--border); border-radius:16px; padding:1rem; text-align:center; }
-    .stage-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.85rem; padding-bottom:.65rem; border-bottom:1px solid var(--border); }
-    .chess-controls { display:flex; justify-content:center; align-items:center; gap:.5rem; flex-wrap:wrap; margin-bottom:.75rem; }
-    .chess-board { display:grid; grid-template-columns:repeat(8,1fr); grid-template-rows:repeat(8,1fr); width:340px; height:340px; max-width:88vw; max-height:88vw; margin:.75rem auto; border:3px solid #334155; border-radius:8px; overflow:hidden; user-select:none; }
-    .sq { width:100%; height:100%; aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; font-size:1.75rem; line-height:1; cursor:pointer; color:#0f172a; }
-    .sq.light { background:#f1f5f9; }
-    .sq.dark { background:#94a3b8; }
-    .sq.selected { background:#fde047 !important; }
-    .sq.hint { box-shadow:inset 0 0 0 4px rgba(99,102,241,.65); }
-    .voice-box { background:var(--bg-sub); border:2px solid var(--border); border-radius:18px; padding:1.15rem; text-align:center; }
-    .members-bar { display:flex; flex-wrap:wrap; justify-content:center; gap:.45rem; margin-bottom:.9rem; min-height:30px; }
-    .member-chip { display:inline-flex; align-items:center; gap:.4rem; background:rgba(22,163,74,.16); color:#16a34a; border:1px solid #16a34a; padding:.2rem .65rem .2rem .25rem; border-radius:999px; font-size:.8rem; font-weight:700; }
-    .streams-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:.75rem; margin-bottom:1rem; }
-    .stream-card { position:relative; background:#0f172a; border:2px solid #334155; border-radius:14px; overflow:hidden; aspect-ratio:4/3; display:flex; align-items:center; justify-content:center; }
-    .stream-card video { width:100%; height:100%; object-fit:cover; }
-    .stream-label { position:absolute; bottom:8px; left:8px; background:rgba(15,23,42,.8); color:#fff; padding:.2rem .6rem; border-radius:8px; font-size:.78rem; font-weight:700; }
-    .voice-controls { display:flex; justify-content:center; gap:.5rem; flex-wrap:wrap; }
-    .settings-panel { background:var(--bg-sub); border:2px solid var(--border); border-radius:18px; padding:1.25rem; display:flex; flex-direction:column; gap:1rem; max-height:70vh; overflow-y:auto; }
-    .setting-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.65rem; padding-bottom:.85rem; border-bottom:1px solid var(--border); }
-    .setting-row:last-child { border-bottom:none; padding-bottom:0; }
-    .setting-label { font-weight:700; font-size:.95rem; }
-    .setting-sub { font-size:.8rem; color:var(--muted); margin-top:.15rem; }
-    .toggle-switch { width:46px; height:26px; accent-color:#6366f1; cursor:pointer; }
-    .icon-picker-grid { display:flex; gap:.45rem; flex-wrap:wrap; align-items:center; }
-    .icon-choice { width:40px; height:40px; border-radius:999px; border:2px solid var(--in-border); background:var(--bg-input); padding:6px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
-    .icon-choice.selected { border-color:#6366f1; transform:scale(1.08); }
-  </style>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>Siblings Hub</title>
+<style>
+:root{--bg:#f0f4ff;--card:rgba(255,255,255,.96);--sub:#f8fafc;--inp:#fff;--tab:#f1f5f9;--txt:#1e293b;--mut:#64748b;--bdr:#e2e8f0;--ibdr:#cbd5e1;--sbg:#e2e8f0;--stxt:#334155}
+body.dark{--bg:#0b1120;--card:rgba(30,41,59,.96);--sub:#0f172a;--inp:#1e293b;--tab:#0f172a;--txt:#f8fafc;--mut:#94a3b8;--bdr:#334155;--ibdr:#475569;--sbg:#334155;--stxt:#f8fafc}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:3.5rem 1rem 1rem;font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--txt);overflow-x:hidden}
+.beta{position:fixed;top:0;left:0;right:0;z-index:100;background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff;padding:.45rem 1rem;font-size:.85rem;display:flex;align-items:center;justify-content:center;gap:.6rem}
+.pill{background:#fde047;color:#1e293b;font-weight:800;font-size:.72rem;padding:.15rem .5rem;border-radius:6px}
+.bclose{background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:6px;padding:.15rem .55rem;font-size:.75rem;cursor:pointer}
+#toast{position:fixed;top:52px;right:16px;z-index:9999;max-width:330px;width:calc(100vw - 32px);background:#1e293b;color:#f8fafc;border:2px solid #6366f1;border-radius:16px;padding:.85rem 1rem;box-shadow:0 12px 28px rgba(0,0,0,.35);display:none;flex-direction:column;gap:.3rem}
+#toast.show{display:flex}
+.thdr{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;font-weight:700;color:#a5b4fc}
+#dc{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.card{position:relative;z-index:1;width:100%;max-width:740px;background:var(--card);backdrop-filter:blur(10px);padding:1.75rem;border-radius:24px;box-shadow:0 16px 40px rgba(0,0,0,.18);border:2px solid var(--bdr);transition:max-width .25s}
+.card.wide{max-width:1000px}.hidden{display:none!important}#login-box{max-width:400px;text-align:center}
+h1{margin:0 0 .35rem;font-size:1.75rem}.sub{color:var(--mut);font-size:.95rem;margin:0 0 1.5rem}
+#login-form{display:flex;flex-direction:column;gap:.85rem}
+input,select{padding:.8rem 1rem;border:2px solid var(--ibdr);border-radius:14px;font-size:1rem;outline:none;background:var(--inp);color:var(--txt)}
+input:focus,select:focus{border-color:#6366f1}#login-form input{text-align:center;width:100%}
+button{padding:.8rem 1.25rem;border:none;border-radius:14px;background:#6366f1;color:#fff;font-weight:700;font-size:.95rem;cursor:pointer}
+button:hover{background:#4f46e5}.sec{background:var(--sbg);color:var(--stxt);padding:.5rem .85rem;font-size:.82rem}
+.grn{background:#16a34a;color:#fff}.red{background:#ef4444;color:#fff;padding:.55rem .9rem;font-size:.85rem}
+.topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+.upill{display:inline-flex;align-items:center;gap:.45rem;background:#eef2ff;color:#4f46e5;padding:.22rem .7rem .22rem .28rem;border-radius:999px;font-size:.82rem;font-weight:700;margin-left:.45rem}
+.av{width:34px;height:34px;border-radius:999px;background:#6366f1;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;overflow:hidden;flex-shrink:0;border:2px solid var(--bdr)}
+.av.sm{width:24px;height:24px;font-size:.72rem;border-width:1px}.av img,.av svg{width:100%;height:100%;object-fit:cover;display:block}.av svg{padding:5px}.av.sm svg{padding:3px}
+.vstrip{background:rgba(22,163,74,.14);border:1.5px solid #16a34a;border-radius:14px;padding:.45rem .85rem;margin-bottom:.85rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;font-size:.83rem;font-weight:700;color:#16a34a}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.4rem;background:var(--tab);padding:.35rem;border-radius:14px;margin-bottom:1.25rem}
+.tbtn{background:transparent;color:var(--mut);padding:.65rem .4rem;border-radius:10px;font-size:.9rem}.tbtn.active{background:var(--inp);color:#6366f1;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.note{font-size:.78rem;color:var(--mut);text-align:center;margin-bottom:.6rem}
+#msgs{height:350px;overflow-y:auto;border:2px solid var(--bdr);border-radius:16px;padding:1rem;margin-bottom:.85rem;background:var(--sub);display:flex;flex-direction:column;gap:.65rem}
+.mwrap{display:flex;align-items:flex-end;gap:.5rem;max-width:86%;align-self:flex-start}.mwrap.mine{align-self:flex-end;flex-direction:row-reverse}
+.msg{padding:.65rem .95rem;border-radius:16px;background:var(--inp);color:var(--txt);border:1px solid var(--bdr)}
+.mwrap.mine .msg{background:#6366f1;color:#fff;border-color:#6366f1}
+.mmeta{display:flex;justify-content:space-between;gap:.75rem;font-size:.75rem;font-weight:700;margin-bottom:.2rem;color:#6366f1}.mwrap.mine .mmeta{color:#e0e7ff}
+.mtxt{word-wrap:break-word;line-height:1.4}#cform{display:flex;gap:.5rem}#cform input{flex:1}
+.ggrid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.gcard{background:var(--sub);border:2px solid var(--bdr);border-radius:18px;padding:2rem 1rem;text-align:center;cursor:pointer}.gcard:hover{border-color:#6366f1}
+.gtitle{font-weight:700;font-size:1.1rem}.gdesc{font-size:.85rem;color:var(--mut);margin-top:.35rem}
+.stage{background:var(--sub);border:2px solid var(--bdr);border-radius:16px;padding:1rem;text-align:center}
+.shdr{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.85rem;padding-bottom:.65rem;border-bottom:1px solid var(--bdr)}
+.cctrl{display:flex;justify-content:center;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.75rem}
+.cboard{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:340px;height:340px;max-width:88vw;max-height:88vw;margin:.75rem auto;border:3px solid #334155;border-radius:8px;overflow:hidden;user-select:none}
+.sq{width:100%;height:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:1.75rem;line-height:1;cursor:pointer;color:#0f172a}
+.sq.l{background:#f1f5f9}.sq.d{background:#94a3b8}.sq.sel{background:#fde047!important}.sq.hint{box-shadow:inset 0 0 0 4px rgba(99,102,241,.65)}
+.warn{background:rgba(245,158,11,.15);border:2px solid #f59e0b;border-radius:12px;padding:.6rem .9rem;font-size:.85rem;font-weight:600;margin-bottom:.85rem}
+.atiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.75rem;margin-top:.75rem}
+.atile{background:var(--inp);border:2px solid var(--bdr);border-radius:14px;padding:1.25rem .75rem;font-weight:700;font-size:.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:76px}.atile:hover{border-color:#6366f1}
+.aframe{width:100%;height:540px;max-height:70vh;border:2px solid var(--bdr);border-radius:12px;background:#000;display:block}
+.vbox{background:var(--sub);border:2px solid var(--bdr);border-radius:18px;padding:1.15rem;text-align:center}
+.mbar{display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem;margin-bottom:.9rem;min-height:30px}
+.mchip{display:inline-flex;align-items:center;gap:.4rem;background:rgba(22,163,74,.16);color:#16a34a;border:1px solid #16a34a;padding:.2rem .65rem .2rem .25rem;border-radius:999px;font-size:.8rem;font-weight:700}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.75rem;margin-bottom:1rem}
+.scard{position:relative;background:#0f172a;border:2px solid #334155;border-radius:14px;overflow:hidden;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
+.scard video{width:100%;height:100%;object-fit:cover}.slbl{position:absolute;bottom:8px;left:8px;background:rgba(15,23,42,.8);color:#fff;padding:.2rem .6rem;border-radius:8px;font-size:.78rem;font-weight:700}
+.vctrl{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap}
+.spanel{background:var(--sub);border:2px solid var(--bdr);border-radius:18px;padding:1.25rem;display:flex;flex-direction:column;gap:1rem;max-height:70vh;overflow-y:auto}
+.srow{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.65rem;padding-bottom:.85rem;border-bottom:1px solid var(--bdr)}.srow:last-child{border-bottom:none;padding-bottom:0}
+.slb{font-weight:700;font-size:.95rem}.ssub{font-size:.8rem;color:var(--mut);margin-top:.15rem}.tsw{width:46px;height:26px;accent-color:#6366f1;cursor:pointer}
+.ipick{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
+.ich{width:40px;height:40px;border-radius:999px;border:2px solid var(--ibdr);background:var(--inp);padding:6px;cursor:pointer;display:flex;align-items:center;justify-content:center}.ich.sel{border-color:#6366f1;transform:scale(1.08)}
+</style>
 </head>
 <body>
-  <div class="beta-banner" id="beta-banner">
-    <span class="beta-pill">BETA</span>
-    <span>Siblings Hub v1.3 — Avatars, Voice Room & Top-Right Alerts</span>
-    <button type="button" class="beta-close" onclick="document.getElementById('beta-banner').style.display='none'">Hide</button>
+<div class="beta" id="bb"><span class="pill">BETA</span><span>Siblings Hub v1.4 — Stay in Voice Room while in the Games Room</span><button type="button" class="bclose" onclick="document.getElementById('bb').style.display='none'">Hide</button></div>
+<div id="toast"><div class="thdr"><span id="tsnd">New Message</span><button type="button" id="tcls" style="background:transparent;padding:0 4px;font-size:1rem;">×</button></div><div id="ttxt" style="font-size:.92rem;line-height:1.35;word-break:break-word;"></div></div>
+<canvas id="dc"></canvas>
+
+<div class="card" id="login-box">
+  <h1>Siblings Hub</h1><p class="sub">Enter your name and the secret family PIN</p>
+  <form id="login-form"><input type="text" id="name-inp" placeholder="Your Name (e.g. Hassan)" required/><input type="password" id="pin-inp" inputmode="numeric" maxlength="4" placeholder="4-Digit PIN" required/><button type="submit" id="lbtn">Unlock Hub</button></form>
+</div>
+
+<div class="card hidden" id="hub-box">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;"><strong style="font-size:1.2rem;">Siblings Hub</strong><span class="upill"><span class="av sm" id="hav"></span><span id="ubadge"></span></span></div>
+    <div style="display:flex;gap:.4rem;"><button type="button" id="stog" class="sec">Settings</button><button type="button" id="lout" class="sec">Log Out</button></div>
   </div>
+  <div class="vstrip hidden" id="vstrip"><span>In Voice Room — Talking live while in the Games Room</span><div style="display:flex;gap:.4rem;"><button type="button" id="smute" class="sec" style="padding:.3rem .65rem;">Mute Mic</button><button type="button" id="sleave" class="red" style="padding:.3rem .65rem;">Leave</button></div></div>
 
-  <div id="top-toast">
-    <div class="toast-header">
-      <span id="toast-sender">New Message</span>
-      <button type="button" id="toast-close" style="background:transparent;padding:0 4px;font-size:1rem;">×</button>
-    </div>
-    <div class="toast-body" id="toast-text"></div>
-  </div>
-
-  <canvas id="doodle-canvas"></canvas>
-
-  <div class="card" id="login-box">
-    <h1>Siblings Hub</h1>
-    <p class="subtitle">Enter your name and the secret family PIN</p>
-    <form id="login-form">
-      <input type="text" id="name-input" placeholder="Your Name (e.g. Hassan)" required />
-      <input type="password" id="pin-input" inputmode="numeric" maxlength="4" placeholder="4-Digit PIN" required />
-      <button type="submit" id="login-btn">Unlock Hub</button>
-    </form>
-  </div>
-
-  <div class="card hidden" id="hub-box">
-    <div class="top-bar">
-      <div style="display:flex;align-items:center;">
-        <strong style="font-size:1.2rem;">Siblings Hub</strong>
-        <span class="user-pill">
-          <span class="avatar-circle small" id="header-avatar"></span>
-          <span id="user-badge"></span>
-        </span>
-      </div>
-      <div style="display:flex;gap:.4rem;">
-        <button type="button" id="settings-toggle-btn" class="btn-secondary">Settings</button>
-        <button type="button" id="logout-btn" class="btn-secondary">Log Out</button>
-      </div>
-    </div>
-
-    <div id="view-settings" class="hidden">
-      <div class="stage-header" style="margin-bottom:1rem;">
-        <button type="button" id="close-settings-btn" class="btn-secondary">Back</button>
-        <strong>Hub Settings</strong>
-        <span style="width:60px;"></span>
-      </div>
-      <div class="settings-panel">
-        <div class="setting-row">
-          <div><div class="setting-label">Profile Picture</div><div class="setting-sub">Pick an icon or upload a photo</div></div>
-          <div class="icon-picker-grid">
-            <button type="button" class="icon-choice" data-icon="cat" title="Cat"><svg viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2"><path d="M12 5c-4.5 0-8 3-8 7.5 0 4 3.5 6.5 8 6.5s8-2.5 8-6.5C20 8 16.5 5 12 5z"/><path d="M5 8L4 3l4.5 2.5M19 8l1-5-4.5 2.5"/><circle cx="9" cy="12" r="1" fill="#6366f1"/><circle cx="15" cy="12" r="1" fill="#6366f1"/></svg></button>
-            <button type="button" class="icon-choice" data-icon="controller" title="Gamer"><svg viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="6"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg></button>
-            <button type="button" class="icon-choice" data-icon="rocket" title="Rocket"><svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg></button>
-            <button type="button" class="icon-choice" data-icon="crown" title="Crown"><svg viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2"><path d="M2 18h20l-2-11-5 4-3-6-3 6-5-4-2 11z"/></svg></button>
-            <button type="button" class="icon-choice" data-icon="bolt" title="Bolt"><svg viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></button>
-            <label class="btn-secondary" style="cursor:pointer;margin:0;">Upload Photo<input type="file" id="avatar-upload-input" accept="image/*" class="hidden" /></label>
-          </div>
-        </div>
-        <div class="setting-row">
-          <div><div class="setting-label">Dark Mode</div><div class="setting-sub">Switch theme across Hub & Arcade</div></div>
-          <input type="checkbox" id="dark-mode-toggle" class="toggle-switch" />
-        </div>
-        <div class="setting-row">
-          <div><div class="setting-label">Sound Alerts</div><div class="setting-sub">Chime on new messages</div></div>
-          <input type="checkbox" id="sound-toggle" class="toggle-switch" checked />
-        </div>
-        <div class="setting-row">
-          <div><div class="setting-label">Notification Chime</div><div class="setting-sub">Choose your alert sound</div></div>
-          <div style="display:flex;gap:.4rem;align-items:center;">
-            <select id="chime-select" style="padding:.45rem .7rem;font-size:.88rem;">
-              <option value="ding">Classic Ding</option>
-              <option value="pop">Double Pop</option>
-              <option value="arcade">Retro Arcade</option>
-              <option value="bell">Gentle Bell</option>
-            </select>
-            <button type="button" id="test-chime-btn" class="btn-secondary">Test</button>
-          </div>
-        </div>
-        <div class="setting-row">
-          <div><div class="setting-label">Browser Pop-Up Alerts</div><div class="setting-sub" id="notif-status-text">Show banner when minimized</div></div>
-          <button type="button" id="req-notif-btn" class="btn-secondary">Allow Pop-Ups</button>
-        </div>
-        <div class="setting-row">
-          <div><div class="setting-label">Your Display Name</div><div class="setting-sub">Update name on this device</div></div>
-          <div style="display:flex;gap:.4rem;">
-            <input type="text" id="settings-name-input" style="padding:.45rem .7rem;font-size:.88rem;width:140px;" />
-            <button type="button" id="save-name-btn" class="btn-secondary">Save</button>
-          </div>
-        </div>
-        <div class="setting-row">
-          <div><div class="setting-label">Housekeeping</div><div class="setting-sub">Clear screen or reset settings</div></div>
-          <div style="display:flex;gap:.4rem;">
-            <button type="button" id="clear-screen-btn" class="btn-secondary">Clear Screen</button>
-            <button type="button" id="reset-prefs-btn" class="btn-danger">Reset</button>
-          </div>
+  <div id="v-set" class="hidden">
+    <div class="shdr" style="margin-bottom:1rem;"><button type="button" id="cset" class="sec">Back</button><strong>Hub Settings</strong><span style="width:60px;"></span></div>
+    <div class="spanel">
+      <div class="srow"><div><div class="slb">Profile Picture</div><div class="ssub">Pick an icon or upload a photo</div></div>
+        <div class="ipick">
+          <button type="button" class="ich" data-ic="cat"><svg viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2"><path d="M12 5c-4.5 0-8 3-8 7.5 0 4 3.5 6.5 8 6.5s8-2.5 8-6.5C20 8 16.5 5 12 5z"/><path d="M5 8L4 3l4.5 2.5M19 8l1-5-4.5 2.5"/><circle cx="9" cy="12" r="1" fill="#6366f1"/><circle cx="15" cy="12" r="1" fill="#6366f1"/></svg></button>
+          <button type="button" class="ich" data-ic="pad"><svg viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="6"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg></button>
+          <button type="button" class="ich" data-ic="rkt"><svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg></button>
+          <button type="button" class="ich" data-ic="crn"><svg viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2"><path d="M2 18h20l-2-11-5 4-3-6-3 6-5-4-2 11z"/></svg></button>
+          <button type="button" class="ich" data-ic="blt"><svg viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></button>
+          <label class="sec" style="cursor:pointer;margin:0;">Upload Photo<input type="file" id="av-up" accept="image/*" class="hidden"/></label>
         </div>
       </div>
-    </div>
-
-    <div id="main-hub-content">
-      <div class="nav-tabs">
-        <button type="button" class="tab-btn active" id="tab-chat">Siblings Chat</button>
-        <button type="button" class="tab-btn" id="tab-voice">Voice Room</button>
-        <button type="button" class="tab-btn" id="tab-games">Games Menu</button>
-      </div>
-
-      <div id="view-chat">
-        <div class="retention-note">Messages automatically delete after 4 days</div>
-        <div id="messages"></div>
-        <form id="chat-form">
-          <input type="text" id="msg-input" placeholder="Message your siblings..." required autocomplete="off" />
-          <button type="submit">Send</button>
-        </form>
-      </div>
-
-      <div id="view-voice" class="hidden">
-        <div class="voice-box">
-          <div style="font-weight:700;margin-bottom:.35rem;">Siblings Hangout Room</div>
-          <div id="voice-status" style="font-size:.83rem;color:var(--muted);margin-bottom:.75rem;">Drop in to talk with voice or camera</div>
-          <div class="members-bar" id="room-members"><span style="font-size:.8rem;color:var(--muted);">Nobody in room yet</span></div>
-          <div class="streams-grid hidden" id="streams-grid">
-            <div class="stream-card" id="local-card"><video id="local-video" autoplay muted playsinline></video><span class="stream-label" id="local-label">You</span></div>
-          </div>
-          <div class="voice-controls">
-            <button type="button" id="join-voice-btn" class="btn-green">Join Voice</button>
-            <button type="button" id="join-video-btn">Join w/ Camera</button>
-            <button type="button" id="toggle-mic-btn" class="btn-secondary hidden">Mute Mic</button>
-            <button type="button" id="toggle-cam-btn" class="btn-secondary hidden">Camera On</button>
-            <button type="button" id="leave-voice-btn" class="btn-danger hidden">Leave Room</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="view-games" class="hidden">
-        <div class="games-grid" id="games-menu-grid">
-          <div class="game-card" id="pick-chess"><div class="game-title">Chess vs Bot</div><div class="game-desc">Easy, Medium & Hard AI</div></div>
-          <div class="game-card" id="pick-arcade"><div class="game-title">Gamehub Arcade</div><div class="game-desc">Open games in this tab</div></div>
-        </div>
-        <div class="game-stage hidden" id="stage-chess">
-          <div class="stage-header">
-            <button type="button" class="btn-secondary back-to-games">Back to Games</button>
-            <strong>Chess vs Bot</strong>
-            <span style="width:90px;"></span>
-          </div>
-          <div class="chess-controls">
-            <label for="bot-level" style="font-weight:700;font-size:.9rem;">Bot Level:</label>
-            <select id="bot-level">
-              <option value="1">Level 1 — Easy</option>
-              <option value="2" selected>Level 2 — Medium</option>
-              <option value="3">Level 3 — Hard</option>
-            </select>
-            <button type="button" id="chess-reset" style="padding:.55rem .9rem;">New Game</button>
-          </div>
-          <div id="chess-status" style="font-weight:700;color:#6366f1;">Your turn (White)</div>
-          <div class="chess-board" id="chess-board"></div>
-        </div>
-      </div>
+      <div class="srow"><div><div class="slb">Dark Mode</div><div class="ssub">Switch light/dark theme</div></div><input type="checkbox" id="dm-tog" class="tsw"/></div>
+      <div class="srow"><div><div class="slb">Sound Alerts</div><div class="ssub">Chime on new messages</div></div><input type="checkbox" id="snd-tog" class="tsw" checked/></div>
+      <div class="srow"><div><div class="slb">Notification Chime</div><div class="ssub">Choose alert sound</div></div><div style="display:flex;gap:.4rem;"><select id="chm-sel" style="padding:.45rem .7rem;font-size:.88rem;"><option value="ding">Classic Ding</option><option value="pop">Double Pop</option><option value="arcade">Retro Arcade</option><option value="bell">Gentle Bell</option></select><button type="button" id="tchm" class="sec">Test</button></div></div>
+      <div class="srow"><div><div class="slb">Browser Pop-Ups</div><div class="ssub" id="nst">Show banner when minimized</div></div><button type="button" id="rnot" class="sec">Allow</button></div>
+      <div class="srow"><div><div class="slb">Display Name</div><div class="ssub">Update name on this device</div></div><div style="display:flex;gap:.4rem;"><input type="text" id="snm" style="padding:.45rem .7rem;font-size:.88rem;width:140px;"/><button type="button" id="svnm" class="sec">Save</button></div></div>
+      <div class="srow"><div><div class="slb">Housekeeping</div><div class="ssub">Clear screen or reset</div></div><div style="display:flex;gap:.4rem;"><button type="button" id="clr" class="sec">Clear Screen</button><button type="button" id="rst" class="red">Reset</button></div></div>
     </div>
   </div>
 
-  <script>
-    const canvas = document.getElementById("doodle-canvas");
-    const ctx = canvas.getContext("2d");
-    function drawDoodles() {
-      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const isDark = document.body.classList.contains("dark");
-      ctx.strokeStyle = isDark ? "#818cf8" : "#6366f1";
-      ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.lineJoin = "round";
-      ctx.globalAlpha = isDark ? 0.12 : 0.14;
-      let idx = 0;
-      for (let y = 45; y < canvas.height + 110; y += 110) {
-        for (let x = 45; x < canvas.width + 110; x += 110) {
-          ctx.save();
-          ctx.translate(x + (Math.floor(y / 110) % 2) * 55, y);
-          ctx.rotate(((idx * 41) % 60 - 30) * Math.PI / 180);
-          ctx.beginPath();
-          const t = idx % 4;
-          if (t === 0) { ctx.roundRect(-14, -10, 28, 20, 6); ctx.moveTo(-6, 10); ctx.lineTo(-10, 16); ctx.lineTo(0, 10); }
-          else if (t === 1) { ctx.moveTo(0,-14); ctx.lineTo(4,-4); ctx.lineTo(14,0); ctx.lineTo(4,4); ctx.lineTo(0,14); ctx.lineTo(-4,4); ctx.lineTo(-14,0); ctx.lineTo(-4,-4); ctx.closePath(); }
-          else if (t === 2) { ctx.moveTo(0,-12); ctx.lineTo(12,10); ctx.lineTo(-12,10); ctx.closePath(); }
-          else { ctx.arc(0, 0, 11, 0, Math.PI * 2); }
-          ctx.stroke(); ctx.restore(); idx++;
-        }
-      }
-    }
-    window.drawDoodles = drawDoodles; drawDoodles(); window.addEventListener("resize", drawDoodles);
-  </script>
+  <div id="mhub">
+    <div class="tabs"><button type="button" class="tbtn active" id="t-chat">Siblings Chat</button><button type="button" class="tbtn" id="t-voice">Voice Room</button><button type="button" class="tbtn" id="t-games">Games Room</button></div>
+    <div id="v-chat"><div class="note">Messages automatically delete after 4 days</div><div id="msgs"></div><form id="cform"><input type="text" id="minp" placeholder="Message your siblings..." required autocomplete="off"/><button type="submit">Send</button></form></div>
+    <div id="v-voice" class="hidden">
+      <div class="vbox">
+        <div style="font-weight:700;margin-bottom:.35rem;">Siblings Hangout Room</div>
+        <div id="vst" style="font-size:.83rem;color:var(--mut);margin-bottom:.75rem;">Join voice here, then switch to the Games Room to play while talking!</div>
+        <div class="mbar" id="rmem"><span style="font-size:.8rem;color:var(--mut);">Nobody in room yet</span></div>
+        <div class="sgrid hidden" id="sgrid"><div class="scard" id="lcard"><video id="lvid" autoplay muted playsinline></video><span class="slbl" id="llbl">You</span></div></div>
+        <div class="vctrl"><button type="button" id="jvoice" class="grn">Join Voice</button><button type="button" id="jvid">Join w/ Camera</button><button type="button" id="tmic" class="sec hidden">Mute Mic</button><button type="button" id="tcam" class="sec hidden">Camera On</button><button type="button" id="lvoice" class="red hidden">Leave Room</button></div>
+      </div>
+    </div>
+    <div id="v-games" class="hidden">
+      <div class="ggrid" id="gmenu"><div class="gcard" id="p-chess"><div class="gtitle">Chess vs Bot</div><div class="gdesc">Easy, Medium & Hard AI</div></div><div class="gcard" id="p-arc"><div class="gtitle">Arcade Games</div><div class="gdesc">Play all 9 games while in Voice Room</div></div></div>
+      <div class="stage hidden" id="st-chess">
+        <div class="shdr"><button type="button" class="sec b2g">Back to Games Room</button><strong>Chess vs Bot</strong><span style="width:120px;"></span></div>
+        <div class="cctrl"><label for="blv" style="font-weight:700;font-size:.9rem;">Bot Level:</label><select id="blv"><option value="1">Level 1 — Easy</option><option value="2" selected>Level 2 — Medium</option><option value="3">Level 3 — Hard</option></select><button type="button" id="crst" style="padding:.55rem .9rem;">New Game</button></div>
+        <div id="cst" style="font-weight:700;color:#6366f1;">Your turn (White)</div><div class="cboard" id="cboard"></div>
+      </div>
+      <div class="stage hidden" id="st-alist">
+        <div class="shdr"><button type="button" class="sec b2g">Back to Games Room</button><strong>Games Room Arcade (9 Games)</strong><span style="width:120px;"></span></div>
+        <div class="warn">Notice: Some games may not work or may take extra time to load depending on your device and browser.</div>
+        <input type="text" id="asrch" placeholder="Search games..." style="width:100%;"/><div class="atiles" id="atiles"></div>
+      </div>
+      <div class="stage hidden" id="st-aplay">
+        <div class="shdr"><button type="button" id="b2al" class="sec">Back to Games Room</button><strong id="anow">Playing Game</strong><a id="afsl" href="#" target="_blank" rel="noopener" style="text-decoration:none;"><button type="button" class="sec">Fullscreen</button></a></div>
+        <iframe class="aframe" id="aframe" src="" allow="autoplay; fullscreen *; gamepad; keyboard-map" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+</div>
 
-  <script type="module">
-    const gstatic = "https://www.gstatic." + "com/firebasejs/13.5.1/";
-    const { initializeApp } = await import(gstatic + "firebase-app.js");
-    const { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } = await import(gstatic + "firebase-auth.js");
-    const { getDatabase, ref, push, onChildAdded, onChildRemoved, query, limitToLast, remove, set, onValue, onDisconnect } = await import(gstatic + "firebase-database.js");
-    const { Chess } = await import("https://cdn.jsdelivr." + "net/npm/chess.js@1.0.0-beta.8/+esm");
+<script>
+const dc=document.getElementById("dc"),cx=dc.getContext("2d");
+function drawD(){dc.width=innerWidth;dc.height=innerHeight;cx.clearRect(0,0,dc.width,dc.height);const dk=document.body.classList.contains("dark");cx.strokeStyle=dk?"#818cf8":"#6366f1";cx.lineWidth=2;cx.lineCap="round";cx.lineJoin="round";cx.globalAlpha=dk?.12:.14;let i=0;for(let y=45;y<dc.height+110;y+=110)for(let x=45;x<dc.width+110;x+=110){cx.save();cx.translate(x+(Math.floor(y/110)%2)*55,y);cx.rotate(((i*41)%60-30)*Math.PI/180);cx.beginPath();const t=i%4;if(!t){cx.roundRect(-14,-10,28,20,6);cx.moveTo(-6,10);cx.lineTo(-10,16);cx.lineTo(0,10);}else if(t===1){cx.moveTo(0,-14);cx.lineTo(4,-4);cx.lineTo(14,0);cx.lineTo(4,4);cx.lineTo(0,14);cx.lineTo(-4,4);cx.lineTo(-14,0);cx.lineTo(-4,-4);cx.closePath();}else if(t===2){cx.moveTo(0,-12);cx.lineTo(12,10);cx.lineTo(-12,10);cx.closePath();}else cx.arc(0,0,11,0,Math.PI*2);cx.stroke();cx.restore();i++;}}
+window.drawD=drawD;drawD();addEventListener("resize",drawD);
+</script>
 
-    const app = initializeApp({
-      apiKey: "AIzaSyCEpCVxCOR-10091xfHuPbxpJbOXWUiffY",
-      authDomain: "hassan-chat-boxx." + "firebaseapp.com",
-      databaseURL: "https://hassan-chat-boxx-default-rtdb.europe-west1." + "firebasedatabase.app",
-      projectId: "hassan-chat-boxx",
-      storageBucket: "hassan-chat-boxx.firebasestorage.app",
-      messagingSenderId: "1055501394018",
-      appId: "1:1055501394018:web:810f7435de56ec7eb1b13b"
-    });
-    const auth = getAuth(app);
-    const db = getDatabase(app);
+<script type="module">
+const gs="https://www.gstatic."+"com/firebasejs/13.5.1/";
+const {initializeApp}=await import(gs+"firebase-app.js");
+const {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}=await import(gs+"firebase-auth.js");
+const {getDatabase,ref,push,onChildAdded,onChildRemoved,query,limitToLast,remove,set,onValue,onDisconnect}=await import(gs+"firebase-database.js");
+const {Chess}=await import("https://cdn.jsdelivr."+"net/npm/chess.js@1.0.0-beta.8/+esm");
 
-    const FOUR_DAYS_MS = 4 * 24 * 60 * 60 * 1000;
-    const loginBox = document.getElementById("login-box");
-    const hubBox = document.getElementById("hub-box");
-    const messagesDiv = document.getElementById("messages");
-    const userBadge = document.getElementById("user-badge");
-    const headerAvatar = document.getElementById("header-avatar");
+const app=initializeApp({apiKey:"AIzaSyCEpCVxCOR-10091xfHuPbxpJbOXWUiffY",authDomain:"hassan-chat-boxx."+"firebaseapp.com",databaseURL:"https://hassan-chat-boxx-default-rtdb.europe-west1."+"firebasedatabase.app",projectId:"hassan-chat-boxx",storageBucket:"hassan-chat-boxx.firebasestorage.app",messagingSenderId:"1055501394018",appId:"1:1055501394018:web:810f7435de56ec7eb1b13b"});
+const auth=getAuth(app),db=getDatabase(app),DAY4=3456e5;
+const lbox=document.getElementById("login-box"),hbox=document.getElementById("hub-box"),mdiv=document.getElementById("msgs"),ubdg=document.getElementById("ubadge"),hav=document.getElementById("hav");
+let dname=sessionStorage.getItem("familyName")||"",lst=false,unr=0;
+if(dname)document.getElementById("name-inp").value=dname;
 
-    let displayName = sessionStorage.getItem("familyName") || "";
-    if (displayName) document.getElementById("name-input").value = displayName;
-    let listening = false, unreadCount = 0;
+const SVGS={cat:`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 5c-4.5 0-8 3-8 7.5 0 4 3.5 6.5 8 6.5s8-2.5 8-6.5C20 8 16.5 5 12 5z"/><path d="M5 8L4 3l4.5 2.5M19 8l1-5-4.5 2.5"/><circle cx="9" cy="12" r="1" fill="#fff"/><circle cx="15" cy="12" r="1" fill="#fff"/></svg>`,pad:`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="6"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>`,rkt:`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>`,crn:`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M2 18h20l-2-11-5 4-3-6-3 6-5-4-2 11z"/></svg>`,blt:`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`};
+const profs={},n2k=n=>(n||"sibling").toLowerCase().replace(/[^a-z0-9]/g,"_");
+function setAv(el,n){el.innerHTML="";const s=profs[n2k(n)];if(s&&s.startsWith("data:image/")){const i=document.createElement("img");i.src=s;el.appendChild(i);}else if(s&&SVGS[s])el.innerHTML=SVGS[s];else el.textContent=(n||"S").charAt(0).toUpperCase();}
+function mkAv(n,sm){const e=document.createElement("div");e.className="av"+(sm?" sm":"");e.dataset.au=n2k(n);e.dataset.rn=n;setAv(e,n);return e;}
+function refAv(){setAv(hav,dname||"Sibling");document.querySelectorAll("[data-au]").forEach(e=>setAv(e,e.dataset.rn||e.dataset.au));}
+async function svAv(v){const k=n2k(dname);profs[k]=v;refAv();await set(ref(db,"profiles/"+k),v);}
+document.querySelectorAll("[data-ic]").forEach(b=>b.onclick=async()=>{document.querySelectorAll("[data-ic]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");await svAv(b.dataset.ic);});
+document.getElementById("av-up").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const im=new Image();im.onload=async()=>{const c=document.createElement("canvas");c.width=c.height=96;const m=Math.min(im.width,im.height);c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,96,96);document.querySelectorAll("[data-ic]").forEach(x=>x.classList.remove("sel"));await svAv(c.toDataURL("image/jpeg",.75));};im.src=ev.target.result;};r.readAsDataURL(f);};
 
-    // Avatars
-    const AVATAR_SVGS = {
-      cat: `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 5c-4.5 0-8 3-8 7.5 0 4 3.5 6.5 8 6.5s8-2.5 8-6.5C20 8 16.5 5 12 5z"/><path d="M5 8L4 3l4.5 2.5M19 8l1-5-4.5 2.5"/><circle cx="9" cy="12" r="1" fill="#fff"/><circle cx="15" cy="12" r="1" fill="#fff"/></svg>`,
-      controller: `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="6"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>`,
-      rocket: `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>`,
-      crown: `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M2 18h20l-2-11-5 4-3-6-3 6-5-4-2 11z"/></svg>`,
-      bolt: `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
-    };
-    const profilesCache = {};
-    const nameToKey = (n) => (n || "sibling").toLowerCase().replace(/[^a-z0-9]/g, "_");
+const tst=document.getElementById("toast");let ttm=null;
+document.getElementById("tcls").onclick=()=>tst.classList.remove("show");
+function showTst(s,t){document.getElementById("tsnd").textContent="Message from "+s;document.getElementById("ttxt").textContent=t;tst.classList.add("show");clearTimeout(ttm);ttm=setTimeout(()=>tst.classList.remove("show"),6e3);}
 
-    function applyAvatar(el, name) {
-      el.innerHTML = "";
-      const saved = profilesCache[nameToKey(name)];
-      if (saved && saved.startsWith("data:image/")) {
-        const img = document.createElement("img"); img.src = saved; el.appendChild(img);
-      } else if (saved && AVATAR_SVGS[saved]) {
-        el.innerHTML = AVATAR_SVGS[saved];
-      } else {
-        el.textContent = (name || "S").charAt(0).toUpperCase();
-      }
-    }
+const dm=document.getElementById("dm-tog"),st=document.getElementById("snd-tog"),cs=document.getElementById("chm-sel"),nst=document.getElementById("nst");
+if(localStorage.getItem("hubDark")==="true"){document.body.classList.add("dark");dm.checked=true;drawD();}
+if(localStorage.getItem("hubSound")==="false")st.checked=false;
+cs.value=localStorage.getItem("hubChime")||"ding";
+if("Notification"in window&&Notification.permission==="granted")nst.textContent="Browser pop-ups are ON";
+dm.onchange=()=>{document.body.classList.toggle("dark",dm.checked);localStorage.setItem("hubDark",dm.checked);drawD();};
+st.onchange=()=>localStorage.setItem("hubSound",st.checked);
+cs.onchange=()=>{localStorage.setItem("hubChime",cs.value);chime(cs.value,true);};
+document.getElementById("tchm").onclick=()=>chime(cs.value,true);
+document.getElementById("rnot").onclick=async()=>{if(!("Notification"in window))return alert("Not supported");if(await Notification.requestPermission()==="granted"){nst.textContent="Browser pop-ups are ON";chime(cs.value,true);}};
+document.getElementById("svnm").onclick=()=>{const n=document.getElementById("snm").value.trim();if(!n)return;dname=n;sessionStorage.setItem("familyName",dname);ubdg.textContent=dname;setAv(hav,dname);};
+document.getElementById("clr").onclick=()=>mdiv.innerHTML="";
+document.getElementById("rst").onclick=()=>{localStorage.removeItem("hubDark");localStorage.removeItem("hubSound");localStorage.removeItem("hubChime");document.body.classList.remove("dark");dm.checked=false;st.checked=true;cs.value="ding";drawD();};
 
-    function buildAvatar(name, small = false) {
-      const el = document.createElement("div");
-      el.className = "avatar-circle" + (small ? " small" : "");
-      el.dataset.avatarUser = nameToKey(name);
-      el.dataset.rawName = name;
-      applyAvatar(el, name);
-      return el;
-    }
+const vset=document.getElementById("v-set"),mhub=document.getElementById("mhub");
+document.getElementById("stog").onclick=()=>{const o=vset.classList.contains("hidden");if(o){document.getElementById("snm").value=dname;hbox.classList.remove("wide");}vset.classList.toggle("hidden",!o);mhub.classList.toggle("hidden",o);};
+document.getElementById("cset").onclick=()=>{vset.classList.add("hidden");mhub.classList.remove("hidden");};
 
-    function refreshAvatars() {
-      applyAvatar(headerAvatar, displayName || "Sibling");
-      document.querySelectorAll("[data-avatar-user]").forEach((el) => applyAvatar(el, el.dataset.rawName || el.dataset.avatarUser));
-    }
+function chime(tp="ding",f=false){if(!f&&!st.checked)return;try{const ac=new(window.AudioContext||window.webkitAudioContext)(),now=ac.currentTime,ns=tp==="pop"?[600,900]:tp==="arcade"?[523,659,784,1046]:tp==="bell"?[1046.5]:[880,1320];ns.forEach((fq,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=tp==="arcade"?"square":tp==="pop"?"triangle":"sine";o.frequency.setValueAtTime(fq,now+i*.09);g.gain.setValueAtTime(.14,now+i*.09);g.gain.exponentialRampToValueAtTime(.001,now+i*.09+.25);o.connect(g);g.connect(ac.destination);o.start(now+i*.09);o.stop(now+i*.09+.25);});}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){unr=0;document.title="Siblings Hub";}});
 
-    async function saveAvatar(val) {
-      const k = nameToKey(displayName);
-      profilesCache[k] = val;
-      refreshAvatars();
-      await set(ref(db, "profiles/" + k), val);
-    }
+document.getElementById("login-form").onsubmit=async e=>{e.preventDefault();const b=document.getElementById("lbtn");b.textContent="Unlocking...";dname=document.getElementById("name-inp").value.trim();sessionStorage.setItem("familyName",dname);try{await signInWithEmailAndPassword(auth,"family@chat.local","pin-"+document.getElementById("pin-inp").value.trim());}catch(er){alert("Sign in failed: "+er.message);}finally{b.textContent="Unlock Hub";}};
+document.getElementById("lout").onclick=async()=>{await lvVoice();document.getElementById("aframe").src="";hbox.classList.remove("wide");sessionStorage.removeItem("familyName");localStorage.removeItem("familyName");dname="";document.getElementById("name-inp").value="";document.getElementById("pin-inp").value="";mdiv.innerHTML="";vset.classList.add("hidden");mhub.classList.remove("hidden");lst=false;await signOut(auth);};
 
-    document.querySelectorAll("[data-icon]").forEach((b) => b.addEventListener("click", async () => {
-      document.querySelectorAll("[data-icon]").forEach((x) => x.classList.remove("selected"));
-      b.classList.add("selected");
-      await saveAvatar(b.dataset.icon);
-    }));
+onAuthStateChanged(auth,u=>{if(u){lbox.classList.add("hidden");hbox.classList.remove("hidden");ubdg.textContent=dname||"Sibling";setAv(hav,dname||"Sibling");onValue(ref(db,"profiles"),s=>{Object.assign(profs,s.val()||{});refAv();});watchRm();if(!lst){lst=true;onChildAdded(query(ref(db,"messages"),limitToLast(100)),sn=>{const d=sn.val();if(d.time&&Date.now()-d.time>DAY4){remove(ref(db,"messages/"+sn.key));return;}const mine=d.sender&&d.sender.toLowerCase()===dname.toLowerCase(),w=document.createElement("div");w.className="mwrap"+(mine?" mine":"");const r=document.createElement("div");r.className="msg";const m=document.createElement("div");m.className="mmeta";const ns=document.createElement("span");ns.textContent=d.sender||"Sibling";const ts=document.createElement("span");if(d.time)ts.textContent=new Date(d.time).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});m.append(ns,ts);const tx=document.createElement("div");tx.className="mtxt";tx.textContent=d.text;r.append(m,tx);w.append(mkAv(d.sender||"Sibling"),r);mdiv.appendChild(w);mdiv.scrollTop=mdiv.scrollHeight;if(!mine&&d.time&&Date.now()-d.time<15e3){chime(cs.value);if(vch.classList.contains("hidden")||document.hidden)showTst(d.sender||"Sibling",d.text);if(document.hidden){unr++;document.title=`(${unr}) New Message - Siblings Hub`;if("Notification"in window&&Notification.permission==="granted")new Notification("New message from "+(d.sender||"Sibling"),{body:d.text});}}});}}else{lbox.classList.remove("hidden");hbox.classList.add("hidden");}});
+document.getElementById("cform").onsubmit=e=>{e.preventDefault();const i=document.getElementById("minp"),t=i.value.trim();if(!t)return;push(ref(db,"messages"),{sender:dname||"Sibling",text:t,time:Date.now()});i.value="";};
 
-    document.getElementById("avatar-upload-input").addEventListener("change", (e) => {
-      const file = e.target.files[0]; if (!file) return;
-      const r = new FileReader();
-      r.onload = (ev) => {
-        const img = new Image();
-        img.onload = async () => {
-          const c = document.createElement("canvas"); c.width = 96; c.height = 96;
-          const m = Math.min(img.width, img.height);
-          c.getContext("2d").drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 96, 96);
-          document.querySelectorAll("[data-icon]").forEach((x) => x.classList.remove("selected"));
-          await saveAvatar(c.toDataURL("image/jpeg", 0.75));
-        };
-        img.src = ev.target.result;
-      };
-      r.readAsDataURL(file);
-    });
+const tch=document.getElementById("t-chat"),tvo=document.getElementById("t-voice"),tgm=document.getElementById("t-games"),vch=document.getElementById("v-chat"),vvo=document.getElementById("v-voice"),vgm=document.getElementById("v-games");
+function swTab(t){[tch,tvo,tgm].forEach(b=>b.classList.remove("active"));[vch,vvo,vgm].forEach(v=>v.classList.add("hidden"));hbox.classList.remove("wide");if(t==="c"){tch.classList.add("active");vch.classList.remove("hidden");}else if(t==="v"){tvo.classList.add("active");vvo.classList.remove("hidden");}else{tgm.classList.add("active");vgm.classList.remove("hidden");shGGrid();}}
+tch.onclick=()=>swTab("c");tvo.onclick=()=>swTab("v");tgm.onclick=()=>swTab("g");
 
-    // Toast & Settings
-    const topToast = document.getElementById("top-toast");
-    let toastTimer = null;
-    document.getElementById("toast-close").addEventListener("click", () => topToast.classList.remove("show"));
-    function showToast(sender, text) {
-      document.getElementById("toast-sender").textContent = `Message from ${sender}`;
-      document.getElementById("toast-text").textContent = text;
-      topToast.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => topToast.classList.remove("show"), 6000);
-    }
+const mid="peer_"+Math.random().toString(36).slice(2,10),rcfg={iceServers:[{urls:"stun:stun.l.google."+"com:19302"}]},peers={};
+let lstr=null,inRm=false,muted=false,camOn=false;
+function watchRm(){onValue(ref(db,"voiceRoom/peers"),sn=>{const en=Object.entries(sn.val()||{}),bx=document.getElementById("rmem");if(!en.length){bx.innerHTML=`<span style="font-size:.8rem;color:var(--mut);">Nobody in room yet</span>`;tvo.textContent="Voice Room";return;}tvo.textContent=`Voice Room (${en.length})`;bx.innerHTML="";en.forEach(([,inf])=>{const c=document.createElement("span");c.className="mchip";const tx=document.createElement("span");tx.textContent=inf.name||"Sibling";c.append(mkAv(inf.name||"Sibling",true),tx);bx.appendChild(c);});});}
+async function jnVoice(wc){if(inRm)return;try{lstr=await navigator.mediaDevices.getUserMedia({audio:true,video:wc});}catch(e){return alert("Mic/cam error: "+e.message);}inRm=true;camOn=wc;muted=false;document.getElementById("lvid").srcObject=lstr;document.getElementById("llbl").textContent=(dname||"You")+" (You)";document.getElementById("sgrid").classList.remove("hidden");document.getElementById("vstrip").classList.remove("hidden");["jvoice","jvid"].forEach(id=>document.getElementById(id).classList.add("hidden"));["tmic","tcam","lvoice"].forEach(id=>document.getElementById(id).classList.remove("hidden"));document.getElementById("tcam").textContent=camOn?"Camera Off":"Camera On";document.getElementById("vst").textContent="Connected — Switch to the Games Room to play while talking!";const mr=ref(db,"voiceRoom/peers/"+mid);await set(mr,{name:dname||"Sibling",joinedAt:Date.now()});onDisconnect(mr).remove();onChildAdded(ref(db,"voiceRoom/peers"),sn=>{if(!inRm)return;const rid=sn.key,ri=sn.val();if(!rid||rid===mid||peers[rid])return;conPeer(rid,ri.name||"Sibling",mid<rid);});onChildRemoved(ref(db,"voiceRoom/peers"),sn=>{const rid=sn.key;if(peers[rid]){peers[rid].close();delete peers[rid];}const c=document.getElementById("c_"+rid);if(c)c.remove();});}
+async function conPeer(rid,rn,init){const pc=new RTCPeerConnection(rcfg);peers[rid]=pc;lstr.getTracks().forEach(t=>pc.addTrack(t,lstr));pc.ontrack=ev=>{let c=document.getElementById("c_"+rid);if(!c){c=document.createElement("div");c.className="scard";c.id="c_"+rid;const v=document.createElement("video");v.autoplay=v.playsInline=true;const l=document.createElement("span");l.className="slbl";l.textContent=rn;c.append(v,l);document.getElementById("sgrid").appendChild(c);}if(ev.streams[0])c.querySelector("video").srcObject=ev.streams[0];};const ch="voiceRoom/signals/"+(mid<rid?`${mid}_${rid}`:`${rid}_${mid}`);onDisconnect(ref(db,ch)).remove();pc.onicecandidate=e=>{if(e.candidate)push(ref(db,`${ch}/ice_${mid}`),e.candidate.toJSON());};onChildAdded(ref(db,`${ch}/ice_${rid}`),s=>{if(pc&&s.val())pc.addIceCandidate(new RTCIceCandidate(s.val())).catch(()=>{});});if(init){const of=await pc.createOffer();await pc.setLocalDescription(of);await set(ref(db,`${ch}/offer`),{type:of.type,sdp:of.sdp});onValue(ref(db,`${ch}/answer`),async s=>{if(s.val()&&!pc.currentRemoteDescription)await pc.setRemoteDescription(new RTCSessionDescription(s.val()));});}else{onValue(ref(db,`${ch}/offer`),async s=>{if(s.val()&&!pc.currentRemoteDescription){await pc.setRemoteDescription(new RTCSessionDescription(s.val()));const an=await pc.createAnswer();await pc.setLocalDescription(an);await set(ref(db,`${ch}/answer`),{type:an.type,sdp:an.sdp});}});}}
+async function lvVoice(){if(!inRm)return;inRm=false;Object.values(peers).forEach(p=>p.close());Object.keys(peers).forEach(k=>delete peers[k]);if(lstr){lstr.getTracks().forEach(t=>t.stop());lstr=null;}document.getElementById("lvid").srcObject=null;document.querySelectorAll(".scard").forEach(c=>{if(c.id!=="lcard")c.remove();});document.getElementById("sgrid").classList.add("hidden");document.getElementById("vstrip").classList.add("hidden");["jvoice","jvid"].forEach(id=>document.getElementById(id).classList.remove("hidden"));["tmic","tcam","lvoice"].forEach(id=>document.getElementById(id).classList.add("hidden"));document.getElementById("vst").textContent="Join voice here, then switch to the Games Room to play while talking!";await remove(ref(db,"voiceRoom/peers/"+mid));}
+function togMic(){if(!lstr)return;muted=!muted;lstr.getAudioTracks().forEach(t=>t.enabled=!muted);const lb=muted?"Unmute Mic":"Mute Mic";document.getElementById("tmic").textContent=lb;document.getElementById("smute").textContent=lb;}
+document.getElementById("jvoice").onclick=()=>jnVoice(false);document.getElementById("jvid").onclick=()=>jnVoice(true);document.getElementById("lvoice").onclick=lvVoice;document.getElementById("sleave").onclick=lvVoice;document.getElementById("tmic").onclick=togMic;document.getElementById("smute").onclick=togMic;
+document.getElementById("tcam").onclick=async()=>{if(!lstr)return;const vt=lstr.getVideoTracks();if(vt.length){camOn=!camOn;vt.forEach(t=>t.enabled=camOn);document.getElementById("tcam").textContent=camOn?"Camera Off":"Camera On";}else{try{const cs=await navigator.mediaDevices.getUserMedia({video:true}),nt=cs.getVideoTracks()[0];lstr.addTrack(nt);document.getElementById("lvid").srcObject=lstr;Object.values(peers).forEach(p=>p.addTrack(nt,lstr));camOn=true;document.getElementById("tcam").textContent="Camera Off";}catch(e){alert("Cam error: "+e.message);}}};
 
-    const darkToggle = document.getElementById("dark-mode-toggle");
-    const soundToggle = document.getElementById("sound-toggle");
-    const chimeSelect = document.getElementById("chime-select");
-    const notifStatus = document.getElementById("notif-status-text");
+const GAMES=[{t:"Earn to Die",f:"earntodie"},{t:"Vex 4",f:"vex4"},{t:"Drift Hunters",f:"drifthunter"},{t:"Sandboxels",f:"sandboxels-1.13.2"},{t:"Subway Surfers",f:"SubwaySurfersSNY"},{t:"Tunnel Rush",f:"tunnelrush"},{t:"Cookie Clicker",f:"cookieclicker"},{t:"Highway Traffic",f:"highwaytraffic"},{t:"Flappy Bird",f:"flappybird"}];
+function shGGrid(){hbox.classList.remove("wide");document.getElementById("aframe").src="";document.getElementById("gmenu").classList.remove("hidden");["st-chess","st-alist","st-aplay"].forEach(id=>document.getElementById(id).classList.add("hidden"));}
+document.getElementById("p-chess").onclick=()=>{document.getElementById("gmenu").classList.add("hidden");document.getElementById("st-chess").classList.remove("hidden");};
+document.getElementById("p-arc").onclick=()=>{document.getElementById("gmenu").classList.add("hidden");document.getElementById("st-alist").classList.remove("hidden");};
+document.querySelectorAll(".b2g").forEach(b=>b.onclick=shGGrid);
+async function playArc(g){hbox.classList.add("wide");document.getElementById("anow").textContent=g.t;document.getElementById("st-alist").classList.add("hidden");document.getElementById("st-aplay").classList.remove("hidden");const cs=[`./main/${g.f}/index.html`,`./${g.f}/index.html`];let ch=cs[0];for(const c of cs){try{if((await fetch(c,{method:"HEAD"})).ok){ch=c;break;}}catch(e){}}const fr=document.getElementById("aframe");fr.src=ch;document.getElementById("afsl").href=ch;fr.onload=()=>{try{fr.contentWindow.focus();}catch(e){}};}
+document.getElementById("b2al").onclick=()=>{document.getElementById("aframe").src="";hbox.classList.remove("wide");document.getElementById("st-aplay").classList.add("hidden");document.getElementById("st-alist").classList.remove("hidden");};
+function rndArc(fl=""){const bx=document.getElementById("atiles");bx.innerHTML="";GAMES.filter(g=>g.t.toLowerCase().includes(fl.toLowerCase())).forEach(g=>{const d=document.createElement("div");d.className="atile";d.textContent=g.t;d.onclick=()=>playArc(g);bx.appendChild(d);});}
+document.getElementById("asrch").oninput=e=>rndArc(e.target.value);rndArc();
 
-    if (localStorage.getItem("hubDark") === "true") { document.body.classList.add("dark"); darkToggle.checked = true; window.drawDoodles(); }
-    if (localStorage.getItem("hubSound") === "false") soundToggle.checked = false;
-    chimeSelect.value = localStorage.getItem("hubChime") || "ding";
-    if (("Notification" in window) && Notification.permission === "granted") notifStatus.textContent = "Browser pop-ups are ON";
-
-    darkToggle.addEventListener("change", () => { document.body.classList.toggle("dark", darkToggle.checked); localStorage.setItem("hubDark", darkToggle.checked); window.drawDoodles(); });
-    soundToggle.addEventListener("change", () => localStorage.setItem("hubSound", soundToggle.checked));
-    chimeSelect.addEventListener("change", () => { localStorage.setItem("hubChime", chimeSelect.value); playChime(chimeSelect.value, true); });
-    document.getElementById("test-chime-btn").addEventListener("click", () => playChime(chimeSelect.value, true));
-    document.getElementById("req-notif-btn").addEventListener("click", async () => {
-      if (!("Notification" in window)) return alert("Pop-ups not supported.");
-      if ((await Notification.requestPermission()) === "granted") { notifStatus.textContent = "Browser pop-ups are ON"; playChime(chimeSelect.value, true); }
-    });
-    document.getElementById("save-name-btn").addEventListener("click", () => {
-      const n = document.getElementById("settings-name-input").value.trim(); if (!n) return;
-      displayName = n; sessionStorage.setItem("familyName", displayName); userBadge.textContent = displayName; applyAvatar(headerAvatar, displayName);
-    });
-    document.getElementById("clear-screen-btn").addEventListener("click", () => { messagesDiv.innerHTML = ""; });
-    document.getElementById("reset-prefs-btn").addEventListener("click", () => {
-      localStorage.removeItem("hubDark"); localStorage.removeItem("hubSound"); localStorage.removeItem("hubChime");
-      document.body.classList.remove("dark"); darkToggle.checked = false; soundToggle.checked = true; chimeSelect.value = "ding"; window.drawDoodles();
-    });
-
-    const viewSettings = document.getElementById("view-settings");
-    const mainHub = document.getElementById("main-hub-content");
-    document.getElementById("settings-toggle-btn").addEventListener("click", () => {
-      const open = viewSettings.classList.contains("hidden");
-      if (open) { document.getElementById("settings-name-input").value = displayName; }
-      viewSettings.classList.toggle("hidden", !open);
-      mainHub.classList.toggle("hidden", open);
-    });
-    document.getElementById("close-settings-btn").addEventListener("click", () => { viewSettings.classList.add("hidden"); mainHub.classList.remove("hidden"); });
-
-    function playChime(type = "ding", force = false) {
-      if (!force && !soundToggle.checked) return;
-      try {
-        const ac = new (window.AudioContext || window.webkitAudioContext)(), now = ac.currentTime;
-        const notes = type === "pop" ? [600, 900] : type === "arcade" ? [523, 659, 784, 1046] : type === "bell" ? [1046.5] : [880, 1320];
-        notes.forEach((f, i) => {
-          const o = ac.createOscillator(), g = ac.createGain();
-          o.type = type === "arcade" ? "square" : type === "pop" ? "triangle" : "sine";
-          o.frequency.setValueAtTime(f, now + i * 0.09);
-          g.gain.setValueAtTime(0.14, now + i * 0.09);
-          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.25);
-          o.connect(g); g.connect(ac.destination); o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.25);
-        });
-      } catch (e) {}
-    }
-
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) { unreadCount = 0; document.title = "Siblings Hub"; } });
-
-    // Auth & Chat
-    document.getElementById("login-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById("login-btn"); btn.textContent = "Unlocking...";
-      displayName = document.getElementById("name-input").value.trim();
-      sessionStorage.setItem("familyName", displayName);
-      try { await signInWithEmailAndPassword(auth, "family@chat.local", "pin-" + document.getElementById("pin-input").value.trim()); }
-      catch (err) { alert("Sign in failed: " + err.message); }
-      finally { btn.textContent = "Unlock Hub"; }
-    });
-
-    document.getElementById("logout-btn").addEventListener("click", async () => {
-      await leaveVoice();
-      sessionStorage.removeItem("familyName"); localStorage.removeItem("familyName"); displayName = "";
-      document.getElementById("name-input").value = ""; document.getElementById("pin-input").value = "";
-      messagesDiv.innerHTML = ""; viewSettings.classList.add("hidden"); mainHub.classList.remove("hidden"); listening = false;
-      await signOut(auth);
-    });
-
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        loginBox.classList.add("hidden"); hubBox.classList.remove("hidden");
-        userBadge.textContent = displayName || "Sibling"; applyAvatar(headerAvatar, displayName || "Sibling");
-        onValue(ref(db, "profiles"), (s) => { Object.assign(profilesCache, s.val() || {}); refreshAvatars(); });
-        watchRoom();
-        if (!listening) {
-          listening = true;
-          onChildAdded(query(ref(db, "messages"), limitToLast(100)), (snap) => {
-            const d = snap.val();
-            if (d.time && Date.now() - d.time > FOUR_DAYS_MS) { remove(ref(db, "messages/" + snap.key)); return; }
-            const isMine = d.sender && d.sender.toLowerCase() === displayName.toLowerCase();
-            const wrap = document.createElement("div"); wrap.className = "msg-row-wrap" + (isMine ? " mine" : "");
-            const row = document.createElement("div"); row.className = "msg";
-            const meta = document.createElement("div"); meta.className = "msg-meta";
-            const ns = document.createElement("span"); ns.textContent = d.sender || "Sibling";
-            const ts = document.createElement("span"); if (d.time) ts.textContent = new Date(d.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-            meta.append(ns, ts);
-            const tx = document.createElement("div"); tx.className = "msg-text"; tx.textContent = d.text;
-            row.append(meta, tx); wrap.append(buildAvatar(d.sender || "Sibling"), row);
-            messagesDiv.appendChild(wrap); messagesDiv.scrollTop = messagesDiv.scrollHeight;
-
-            if (!isMine && d.time && Date.now() - d.time < 15000) {
-              playChime(chimeSelect.value);
-              if (viewChat.classList.contains("hidden") || document.hidden) showToast(d.sender || "Sibling", d.text);
-              if (document.hidden) {
-                unreadCount++; document.title = `(${unreadCount}) New Message - Siblings Hub`;
-                if (("Notification" in window) && Notification.permission === "granted") new Notification(`New message from ${d.sender || "Sibling"}`, { body: d.text });
-              }
-            }
-          });
-        }
-      } else { loginBox.classList.remove("hidden"); hubBox.classList.add("hidden"); }
-    });
-
-    document.getElementById("chat-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const inp = document.getElementById("msg-input"), text = inp.value.trim(); if (!text) return;
-      push(ref(db, "messages"), { sender: displayName || "Sibling", text, time: Date.now() });
-      inp.value = "";
-    });
-
-    // Tabs
-    const tabChat = document.getElementById("tab-chat"), tabVoice = document.getElementById("tab-voice"), tabGames = document.getElementById("tab-games");
-    const viewChat = document.getElementById("view-chat"), viewVoice = document.getElementById("view-voice"), viewGames = document.getElementById("view-games");
-    function switchTab(t) {
-      [tabChat, tabVoice, tabGames].forEach((b) => b.classList.remove("active"));
-      [viewChat, viewVoice, viewGames].forEach((v) => v.classList.add("hidden"));
-      if (t === "chat") { tabChat.classList.add("active"); viewChat.classList.remove("hidden"); }
-      else if (t === "voice") { tabVoice.classList.add("active"); viewVoice.classList.remove("hidden"); }
-      else { tabGames.classList.add("active"); viewGames.classList.remove("hidden"); showGamesGrid(); }
-    }
-    tabChat.addEventListener("click", () => switchTab("chat"));
-    tabVoice.addEventListener("click", () => switchTab("voice"));
-    tabGames.addEventListener("click", () => switchTab("games"));
-
-    // Multi-Person Voice & Video Room
-    const myPeerId = "peer_" + Math.random().toString(36).slice(2, 10);
-    const rtcConfig = { iceServers: [{ urls: "stun:stun.l.google." + "com:19302" }] };
-    const peers = {};
-    let localStream = null, inRoom = false, micMuted = false, camOn = false;
-
-    function watchRoom() {
-      onValue(ref(db, "voiceRoom/peers"), (snap) => {
-        const entries = Object.entries(snap.val() || {});
-        const box = document.getElementById("room-members");
-        if (!entries.length) { box.innerHTML = `<span style="font-size:.8rem;color:var(--muted);">Nobody in room yet</span>`; tabVoice.textContent = "Voice Room"; return; }
-        tabVoice.textContent = `Voice Room (${entries.length})`; box.innerHTML = "";
-        entries.forEach(([, info]) => {
-          const chip = document.createElement("span"); chip.className = "member-chip";
-          const txt = document.createElement("span"); txt.textContent = info.name || "Sibling";
-          chip.append(buildAvatar(info.name || "Sibling", true), txt); box.appendChild(chip);
-        });
-      });
-    }
-
-    async function joinVoice(withCam) {
-      if (inRoom) return;
-      try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: withCam }); }
-      catch (e) { return alert("Mic/camera error: " + e.message); }
-      inRoom = true; camOn = withCam; micMuted = false;
-      document.getElementById("local-video").srcObject = localStream;
-      document.getElementById("local-label").textContent = (displayName || "You") + " (You)";
-      document.getElementById("streams-grid").classList.remove("hidden");
-      document.getElementById("join-voice-btn").classList.add("hidden");
-      document.getElementById("join-video-btn").classList.add("hidden");
-      document.getElementById("toggle-mic-btn").classList.remove("hidden");
-      document.getElementById("toggle-cam-btn").classList.remove("hidden");
-      document.getElementById("leave-voice-btn").classList.remove("hidden");
-      document.getElementById("toggle-cam-btn").textContent = camOn ? "Camera Off" : "Camera On";
-      document.getElementById("voice-status").textContent = "Connected to Siblings Voice Room";
-
-      const myRef = ref(db, "voiceRoom/peers/" + myPeerId);
-      await set(myRef, { name: displayName || "Sibling", joinedAt: Date.now() });
-      onDisconnect(myRef).remove();
-
-      onChildAdded(ref(db, "voiceRoom/peers"), (snap) => {
-        if (!inRoom) return;
-        const rid = snap.key, rinfo = snap.val();
-        if (!rid || rid === myPeerId || peers[rid]) return;
-        connectPeer(rid, rinfo.name || "Sibling", myPeerId < rid);
-      });
-      onChildRemoved(ref(db, "voiceRoom/peers"), (snap) => {
-        const rid = snap.key;
-        if (peers[rid]) { peers[rid].close(); delete peers[rid]; }
-        const c = document.getElementById("card_" + rid); if (c) c.remove();
-      });
-    }
-
-    async function connectPeer(rid, rname, init) {
-      const pc = new RTCPeerConnection(rtcConfig); peers[rid] = pc;
-      localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
-      pc.ontrack = (ev) => {
-        let card = document.getElementById("card_" + rid);
-        if (!card) {
-          card = document.createElement("div"); card.className = "stream-card"; card.id = "card_" + rid;
-          const v = document.createElement("video"); v.autoplay = true; v.playsInline = true;
-          const l = document.createElement("span"); l.className = "stream-label"; l.textContent = rname;
-          card.append(v, l); document.getElementById("streams-grid").appendChild(card);
-        }
-        if (ev.streams[0]) card.querySelector("video").srcObject = ev.streams[0];
-      };
-      const ch = "voiceRoom/signals/" + (myPeerId < rid ? `${myPeerId}_${rid}` : `${rid}_${myPeerId}`);
-      onDisconnect(ref(db, ch)).remove();
-      pc.onicecandidate = (e) => { if (e.candidate) push(ref(db, `${ch}/ice_${myPeerId}`), e.candidate.toJSON()); };
-      onChildAdded(ref(db, `${ch}/ice_${rid}`), (s) => { if (pc && s.val()) pc.addIceCandidate(new RTCIceCandidate(s.val())).catch(() => {}); });
-      if (init) {
-        const off = await pc.createOffer(); await pc.setLocalDescription(off);
-        await set(ref(db, `${ch}/offer`), { type: off.type, sdp: off.sdp });
-        onValue(ref(db, `${ch}/answer`), async (s) => { if (s.val() && !pc.currentRemoteDescription) await pc.setRemoteDescription(new RTCSessionDescription(s.val())); });
-      } else {
-        onValue(ref(db, `${ch}/offer`), async (s) => {
-          if (s.val() && !pc.currentRemoteDescription) {
-            await pc.setRemoteDescription(new RTCSessionDescription(s.val()));
-            const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
-            await set(ref(db, `${ch}/answer`), { type: ans.type, sdp: ans.sdp });
-          }
-        });
-      }
-    }
-
-    async function leaveVoice() {
-      if (!inRoom) return; inRoom = false;
-      Object.values(peers).forEach((p) => p.close()); Object.keys(peers).forEach((k) => delete peers[k]);
-      if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
-      document.getElementById("local-video").srcObject = null;
-      document.querySelectorAll(".stream-card").forEach((c) => { if (c.id !== "local-card") c.remove(); });
-      document.getElementById("streams-grid").classList.add("hidden");
-      document.getElementById("join-voice-btn").classList.remove("hidden");
-      document.getElementById("join-video-btn").classList.remove("hidden");
-      document.getElementById("toggle-mic-btn").classList.add("hidden");
-      document.getElementById("toggle-cam-btn").classList.add("hidden");
-      document.getElementById("leave-voice-btn").classList.add("hidden");
-      document.getElementById("voice-status").textContent = "Drop in to talk with voice or camera";
-      await remove(ref(db, "voiceRoom/peers/" + myPeerId));
-    }
-
-    document.getElementById("join-voice-btn").addEventListener("click", () => joinVoice(false));
-    document.getElementById("join-video-btn").addEventListener("click", () => joinVoice(true));
-    document.getElementById("leave-voice-btn").addEventListener("click", leaveVoice);
-    document.getElementById("toggle-mic-btn").addEventListener("click", () => {
-      if (!localStream) return; micMuted = !micMuted;
-      localStream.getAudioTracks().forEach((t) => (t.enabled = !micMuted));
-      document.getElementById("toggle-mic-btn").textContent = micMuted ? "Unmute Mic" : "Mute Mic";
-    });
-    document.getElementById("toggle-cam-btn").addEventListener("click", async () => {
-      if (!localStream) return;
-      const vt = localStream.getVideoTracks();
-      if (vt.length) { camOn = !camOn; vt.forEach((t) => (t.enabled = camOn)); document.getElementById("toggle-cam-btn").textContent = camOn ? "Camera Off" : "Camera On"; }
-      else {
-        try {
-          const cs = await navigator.mediaDevices.getUserMedia({ video: true }), nt = cs.getVideoTracks()[0];
-          localStream.addTrack(nt); document.getElementById("local-video").srcObject = localStream;
-          Object.values(peers).forEach((p) => p.addTrack(nt, localStream));
-          camOn = true; document.getElementById("toggle-cam-btn").textContent = "Camera Off";
-        } catch (e) { alert("Camera error: " + e.message); }
-      }
-    });
-
-    // Games & Chess
-    function showGamesGrid() { document.getElementById("games-menu-grid").classList.remove("hidden"); document.getElementById("stage-chess").classList.add("hidden"); }
-    document.getElementById("pick-chess").addEventListener("click", () => { document.getElementById("games-menu-grid").classList.add("hidden"); document.getElementById("stage-chess").classList.remove("hidden"); });
-    document.getElementById("pick-arcade").addEventListener("click", () => { window.location.href = "./arcade.html"; });
-    document.querySelectorAll(".back-to-games").forEach((b) => b.addEventListener("click", showGamesGrid));
-
-    const chess = new Chess(), boardEl = document.getElementById("chess-board"), statusEl = document.getElementById("chess-status");
-    let selectedSq = null, legalTargets = [];
-    const icons = { p:"♟", r:"♜", n:"♞", b:"♝", q:"♛", k:"♚", P:"♙", R:"♖", N:"♘", B:"♗", Q:"♕", K:"♔" };
-    const vals = { p:10, n:30, b:30, r:50, q:90, k:900 };
-
-    function evalB(g) { let t = 0; for (const r of g.board()) for (const s of r) if (s) t += (s.color === "b" ? 1 : -1) * (vals[s.type] || 0); return t; }
-    function minimax(g, d, a, b, max) {
-      if (!d || g.isGameOver()) return evalB(g);
-      let best = max ? -Infinity : Infinity;
-      for (const m of g.moves()) {
-        g.move(m); const sc = minimax(g, d - 1, a, b, !max); g.undo();
-        if (max) { best = Math.max(best, sc); a = Math.max(a, best); } else { best = Math.min(best, sc); b = Math.min(b, best); }
-        if (b <= a) break;
-      }
-      return best;
-    }
-    function botMove() {
-      if (chess.isGameOver()) return;
-      const ms = chess.moves(); if (!ms.length) return;
-      const lv = parseInt(document.getElementById("bot-level").value, 10);
-      let pick = ms[Math.floor(Math.random() * ms.length)];
-      if (lv >= 2) {
-        let bs = -Infinity;
-        for (const m of ms) { chess.move(m); const s = minimax(chess, lv === 2 ? 1 : 2, -Infinity, Infinity, false); chess.undo(); if (s > bs) { bs = s; pick = m; } }
-      }
-      chess.move(pick); updChess(); renderChess();
-    }
-    function updChess() {
-      statusEl.textContent = chess.isCheckmate() ? (chess.turn() === "w" ? "Checkmate! Bot wins." : "Checkmate! You win.") : chess.isDraw() ? "Game drawn!" : chess.turn() === "w" ? (chess.inCheck() ? "Check! Your turn (White)" : "Your turn (White)") : "Bot is thinking...";
-    }
-    function renderChess() {
-      boardEl.innerHTML = "";
-      const f = ["a","b","c","d","e","f","g","h"], g = chess.board();
-      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-        const sq = f[c] + (8 - r), d = document.createElement("div");
-        d.className = "sq " + ((r + c) % 2 === 0 ? "light" : "dark") + (selectedSq === sq ? " selected" : "") + (legalTargets.includes(sq) ? " hint" : "");
-        const p = g[r][c]; if (p) d.textContent = icons[p.color === "w" ? p.type.toUpperCase() : p.type];
-        d.addEventListener("click", () => {
-          if (chess.isGameOver() || chess.turn() !== "w") return;
-          if (selectedSq && legalTargets.includes(sq)) { chess.move({ from: selectedSq, to: sq, promotion: "q" }); selectedSq = null; legalTargets = []; updChess(); renderChess(); setTimeout(botMove, 250); return; }
-          const pc = chess.get(sq);
-          if (pc && pc.color === "w") { selectedSq = sq; legalTargets = chess.moves({ square: sq, verbose: true }).map((m) => m.to); } else { selectedSq = null; legalTargets = []; }
-          renderChess();
-        });
-        boardEl.appendChild(d);
-      }
-    }
-    document.getElementById("chess-reset").addEventListener("click", () => { chess.reset(); selectedSq = null; legalTargets = []; updChess(); renderChess(); });
-    renderChess();
-  </script>
+const chs=new Chess(),cbd=document.getElementById("cboard"),cst=document.getElementById("cst");let sel=null,lgl=[];
+const icn={p:"♟",r:"♜",n:"♞",b:"♝",q:"♛",k:"♚",P:"♙",R:"♖",N:"♘",B:"♗",Q:"♕",K:"♔"},val={p:10,n:30,b:30,r:50,q:90,k:900};
+function evB(g){let t=0;for(const r of g.board())for(const s of r)if(s)t+=(s.color==="b"?1:-1)*(val[s.type]||0);return t;}
+function mmx(g,d,a,b,mx){if(!d||g.isGameOver())return evB(g);let bs=mx?-1e9:1e9;for(const m of g.moves()){g.move(m);const s=mmx(g,d-1,a,b,!mx);g.undo();if(mx){bs=Math.max(bs,s);a=Math.max(a,bs);}else{bs=Math.min(bs,s);b=Math.min(b,bs);}if(b<=a)break;}return bs;}
+function botM(){if(chs.isGameOver())return;const ms=chs.moves();if(!ms.length)return;const lv=+document.getElementById("blv").value;let pk=ms[Math.floor(Math.random()*ms.length)];if(lv>=2){let bs=-1e9;for(const m of ms){chs.move(m);const s=mmx(chs,lv===2?1:2,-1e9,1e9,false);chs.undo();if(s>bs){bs=s;pk=m;}}}chs.move(pk);uChs();rChs();}
+function uChs(){cst.textContent=chs.isCheckmate()?(chs.turn()==="w"?"Checkmate! Bot wins.":"Checkmate! You win."):chs.isDraw()?"Game drawn!":chs.turn()==="w"?(chs.inCheck()?"Check! Your turn (White)":"Your turn (White)"):"Bot is thinking...";}
+function rChs(){cbd.innerHTML="";const f="abcdefgh",g=chs.board();for(let r=0;r<8;r++)for(let c=0;c<8;c++){const sq=f[c]+(8-r),d=document.createElement("div");d.className="sq "+((r+c)%2===0?"l":"d")+(sel===sq?" sel":"")+(lgl.includes(sq)?" hint":"");const p=g[r][c];if(p)d.textContent=icn[p.color==="w"?p.type.toUpperCase():p.type];d.onclick=()=>{if(chs.isGameOver()||chs.turn()!=="w")return;if(sel&&lgl.includes(sq)){chs.move({from:sel,to:sq,promotion:"q"});sel=null;lgl=[];uChs();rChs();setTimeout(botM,250);return;}const pc=chs.get(sq);if(pc&&pc.color==="w"){sel=sq;lgl=chs.moves({square:sq,verbose:true}).map(m=>m.to);}else{sel=null;lgl=[];}rChs();};cbd.appendChild(d);}}
+document.getElementById("crst").onclick=()=>{chs.reset();sel=null;lgl=[];uChs();rChs();};rChs();
+</script>
 </body>
 </html>
