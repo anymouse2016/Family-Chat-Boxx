@@ -116,7 +116,6 @@ button:hover{background:#4f46e5}.sec{background:var(--sbg);color:var(--stxt);pad
       <div class="srow"><div><div class="slb">Display Name</div><div class="ssub">Update name on this device</div></div><div style="display:flex;gap:.4rem;"><input type="text" id="snm" style="padding:.45rem .7rem;font-size:.88rem;width:140px;"/><button type="button" id="svnm" class="sec">Save</button></div></div>
       <div class="srow"><div><div class="slb">Housekeeping</div><div class="ssub">Clear screen or reset</div></div><div style="display:flex;gap:.4rem;"><button type="button" id="clr" class="sec">Clear Screen</button><button type="button" id="rst" class="red">Reset</button></div></div>
 
-      <!-- ADMIN MODE -->
       <div class="srow" id="adm-lock-row">
         <div><div class="slb">Admin Mode</div><div class="ssub">Manage users, voice room & chat</div></div>
         <div style="display:flex;gap:.4rem;"><input type="password" id="adm-pw" placeholder="Admin Password" style="padding:.45rem .7rem;font-size:.88rem;width:145px;"/><button type="button" id="adm-unl">Unlock</button></div>
@@ -258,7 +257,6 @@ document.getElementById("svnm").onclick=()=>{const n=document.getElementById("sn
 document.getElementById("clr").onclick=()=>mdiv.innerHTML="";
 document.getElementById("rst").onclick=()=>{localStorage.removeItem("hubDark");localStorage.removeItem("hubSound");localStorage.removeItem("hubChime");localStorage.removeItem("hubSize");document.body.classList.remove("dark");dm.checked=false;st.checked=true;cs.value="ding";szSel.value="normal";applyHubSize("normal");drawD();};
 
-// Admin Mode (Password: 28/8)
 const admLockRow=document.getElementById("adm-lock-row"),admPanel=document.getElementById("adm-panel");
 document.getElementById("adm-unl").onclick=()=>{
   const pw=document.getElementById("adm-pw").value.trim();
@@ -299,13 +297,13 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){unr=0;doc
 document.getElementById("login-form").onsubmit=async e=>{
   e.preventDefault();const b=document.getElementById("lbtn");b.textContent="Unlocking...";
   const nm=document.getElementById("name-inp").value.trim(),pin=document.getElementById("pin-inp").value.trim();
+  dname=nm;localStorage.setItem("familyName",dname);
   try{
     await signInWithEmailAndPassword(auth,"family@chat.local","pin-"+pin);
     const snap=await get(ref(db,"allowedUsers"));
     const list=snap.val()||{};
-    if(Object.keys(list).length&&!list[n2k(nm)]){await signOut(auth);alert("Access denied: Ask Admin to add your name.");return;}
-    dname=nm;localStorage.setItem("familyName",dname);
-  }catch(er){alert("Sign in failed: "+er.message);}finally{b.textContent="Unlock Hub";}
+    if(Object.keys(list).length&&!list[n2k(nm)]){await forceLogout();alert("Access denied: Ask Admin to add your name.");return;}
+  }catch(er){dname="";localStorage.removeItem("familyName");alert("Sign in failed: "+er.message);}finally{b.textContent="Unlock Hub";}
 };
 
 async function forceLogout(){
@@ -319,8 +317,9 @@ document.getElementById("lout").onclick=forceLogout;
 
 onAuthStateChanged(auth,async u=>{
   if(u){
-    if(!dname){await signOut(auth);return;}
-    lbox.classList.add("hidden");hbox.classList.remove("hidden");ubdg.textContent=dname;setAv(hav,dname);
+    const cur=dname||localStorage.getItem("familyName")||"";
+    if(!cur){await signOut(auth);return;}
+    dname=cur;lbox.classList.add("hidden");hbox.classList.remove("hidden");ubdg.textContent=dname;setAv(hav,dname);
     onValue(ref(db,"profiles"),s=>{Object.assign(profs,s.val()||{});refAv();});
     onValue(ref(db,"allowedUsers"),async s=>{
       allowedMap=s.val()||{};renderAdmUsers();
@@ -377,12 +376,10 @@ async function lvVoice(){if(!inRm)return;inRm=false;Object.values(peers).forEach
 function togMic(){if(!lstr)return;muted=!muted;lstr.getAudioTracks().forEach(t=>t.enabled=!muted);const lb=muted?"Unmute Mic":"Mute Mic";document.getElementById("tmic").textContent=lb;document.getElementById("smute").textContent=lb;}
 document.getElementById("jvoice").onclick=()=>jnVoice(false);document.getElementById("jvid").onclick=()=>jnVoice(true);document.getElementById("lvoice").onclick=lvVoice;document.getElementById("sleave").onclick=lvVoice;document.getElementById("tmic").onclick=togMic;document.getElementById("smute").onclick=togMic;
 document.getElementById("tcam").onclick=async()=>{if(!lstr)return;const vt=lstr.getVideoTracks();if(vt.length){camOn=!camOn;vt.forEach(t=>t.enabled=camOn);document.getElementById("tcam").textContent=camOn?"Camera Off":"Camera On";}else{try{const cs=await navigator.mediaDevices.getUserMedia({video:true}),nt=cs.getVideoTracks()[0];lstr.addTrack(nt);document.getElementById("lvid").srcObject=lstr;Object.values(peers).forEach(p=>p.addTrack(nt,lstr));camOn=true;document.getElementById("tcam").textContent="Camera Off";}catch(e){alert("Cam error: "+e.message);}}};
-
 const GAMES=[{t:"Earn to Die",f:"earntodie"},{t:"Vex 4",f:"vex4"},{t:"Drift Hunters",f:"drifthunter"},{t:"Fruit Ninja",f:"fruitninja"},{t:"Subway Surfers",f:"SubwaySurfersSNY"},{t:"Tunnel Rush",f:"tunnelrush"},{t:"Cookie Clicker",f:"cookieclicker"},{t:"Highway Traffic",f:"highwaytraffic"},{t:"Flappy Bird",f:"flappybird"},{t:"Hacker Type",f:"HackerType"},{t:"Bloxorz",f:"Bloxorz"}];
 function shGGrid(){hbox.classList.remove("wide","cinema");document.getElementById("aframe").src="";document.getElementById("gmenu-wrap").classList.remove("hidden");["st-chess","st-alist","st-aplay"].forEach(id=>document.getElementById(id).classList.add("hidden"));}
 document.getElementById("p-chess").onclick=()=>{document.getElementById("gmenu-wrap").classList.add("hidden");document.getElementById("st-chess").classList.remove("hidden");};
-document.getElementById("p-arc").onclick=()=>{document.getElementById("gmenu-wrap").classList.add("hidden");document.getElementById("st-alist").classList
-.remove("hidden");};
+document.getElementById("p-arc").onclick=()=>{document.getElementById("gmenu-wrap").classList.add("hidden");document.getElementById("st-alist").classList.remove("hidden");};
 document.querySelectorAll(".b2g").forEach(b=>b.onclick=shGGrid);
 async function playArc(g){hbox.classList.add("wide");hbox.classList.remove("cinema");abig.textContent="Bigger View";document.getElementById("anow").textContent=g.t;document.getElementById("st-alist").classList.add("hidden");document.getElementById("st-aplay").classList.remove("hidden");const cs=[./main/${g.f}/index.html,./${g.f}/index.html];let ch=cs [0];for(const c of cs){try{if((await fetch(c,{method:"HEAD"})).ok){ch=c;break;}}catch(e){}}const fr=document.getElementById("aframe");fr.src=ch;document.getElementById("afsl").href=ch;fr.onload=()=>{try{fr.contentWindow.focus();}catch(e){}};}
 document.getElementById("b2al").onclick=()=>{document.getElementById("aframe").src="";hbox.classList.remove("wide","cinema");document.getElementById("st-aplay").classList.add("hidden");document.getElementById("st-alist").classList.remove("hidden");};
@@ -396,3 +393,4 @@ function botM(){if(chs.isGameOver())return;const ms=chs.moves();if(!ms.length)re
 function uChs(){cst.textContent=chs.isCheckmate()?(chs.turn()==="w"?"Checkmate! Bot wins.":"Checkmate! You win."):chs.isDraw()?"Game drawn!":chs.turn()==="w"?(chs.inCheck()?"Check! Your turn (White)":"Your turn (White)"):"Bot is thinking...";}
 function rChs(){cbd.innerHTML="";const f="abcdefgh",g=chs.board();for(let r=0;r<8;r++)for(let c=0;c<8;c++){const sq=f[c]+(8-r),d=document.createElement("div");d.className="sq "+((r+c)%2===0?"l":"d")+(sel===sq?" sel":"")+(lgl.includes(sq)?" hint":"");const p=g[r][c];if(p)d.textContent=icn[p.color==="w"?p.type.toUpperCase():p.type];d.onclick=()=>{if(chs.isGameOver()||chs.turn()!=="w")return;if(sel&&lgl.includes(sq)){chs.move({from:sel,to:sq,promotion:"q"});sel=null;lgl=[];uChs();rChs();setTimeout(botM,250);return;}const pc=chs.get(sq);if(pc&&pc.color==="w"){sel=sq;lgl=chs.moves({square:sq,verbose:true}).map(m=>m.to);}else{sel=null;lgl=[];}rChs();};cbd.appendChild(d);}}
 document.getElementById("crst").onclick=()=>{chs.reset();sel=null;lgl=[];uChs();rChs();};rChs();
+
