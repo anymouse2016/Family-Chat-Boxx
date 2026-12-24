@@ -207,13 +207,20 @@ window.drawD=drawD;drawD();addEventListener("resize",drawD);
 </script>
 
 <script type="module">
-const gs="https://www.gstatic."+"com/firebasejs/13.5.1/";
-const {initializeApp}=await import(gs+"firebase-app.js");
-const {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}=await import(gs+"firebase-auth.js");
-const {getDatabase,ref,push,onChildAdded,onChildRemoved,query,limitToLast,remove,set,onValue,onDisconnect,get}=await import(gs+"firebase-database.js");
-const {Chess}=await import("https://cdn.jsdelivr."+"net/npm/chess.js@1.0.0-beta.8/+esm");
+    const gstatic = "https://www.gstatic." + "com/firebasejs/13.5.1/";
+    const { initializeApp } = await import(gstatic + "firebase-app.js");
+    const { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } = await import(gstatic + "firebase-auth.js");
+    const { getDatabase, ref, push, onChildAdded, onChildRemoved, query, limitToLast, remove, set, onValue, onDisconnect, get } = await import(gstatic + "firebase-database.js");
+    const { Chess } = await import("https://cdn.jsdelivr." + "net/npm/chess.js@1.0.0-beta.8/+esm");
 
-const app=initializeApp({apiKey:"AIzaSyCEpCVxCOR-10091xfHuPbxpJbOXWUiffY",authDomain:"hassan-chat-boxx."+"firebaseapp.com",databaseURL:"https://hassan-chat-boxx-default-rtdb.europe-west1."+"firebasedatabase.app",projectId:"hassan-chat-boxx",storageBucket:"hassan-chat-boxx.firebasestorage.app",messagingSenderId:"1055501394018",appId:"1:1055501394018:web:810f7435de56ec7eb1b13b"});
+    const app = initializeApp({
+      apiKey: "AIzaSyCEpCVxCOR-10091xfHuPbxpJbOXWUiffY",
+      authDomain: "hassan-chat-boxx." + "firebaseapp.com",
+      databaseURL: "https://hassan-chat-boxx-default-rtdb.europe-west1." + "firebasedatabase.app",
+      projectId: "hassan-chat-boxx",
+      storageBucket: "hassan-chat-boxx.firebasestorage.app",
+      messagingSenderId: "1055501394018",
+      appId: "1:1055501394018:web:810f7435de56ec7eb1b13b"
 const auth=getAuth(app),db=getDatabase(app),DAY4=3456e5;
 const lbox=document.getElementById("login-box"),hbox=document.getElementById("hub-box"),mdiv=document.getElementById("msgs"),ubdg=document.getElementById("ubadge"),hav=document.getElementById("hav");
 let dname=localStorage.getItem("familyName")||"",lst=false,unr=0,allowedMap={};
