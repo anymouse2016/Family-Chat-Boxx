@@ -19,7 +19,6 @@
       overflow-x: hidden;
     }
 
-    /* BETA Banner */
     .beta-banner {
       position: fixed;
       top: 0;
@@ -185,7 +184,6 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
     }
 
-    /* Chat */
     .retention-note {
       font-size: 0.78rem;
       color: #64748b;
@@ -237,7 +235,6 @@
     #chat-form { display: flex; gap: 0.5rem; }
     #chat-form input { flex: 1; }
 
-    /* Games Menu */
     .games-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -280,7 +277,6 @@
       border-bottom: 1px solid #e2e8f0;
     }
 
-    /* Fixed Square Chess Board */
     .chess-controls {
       display: flex;
       justify-content: center;
@@ -324,7 +320,6 @@
   </style>
 </head>
 <body>
-  <!-- BETA BANNER -->
   <div class="beta-banner" id="beta-banner">
     <span class="beta-pill">BETA</span>
     <span>Siblings Hub v1.0 — New games and features in progress</span>
@@ -381,7 +376,7 @@
         </div>
         <div class="game-card" id="pick-arcade">
           <div class="game-title">Gamehub Arcade</div>
-          <div class="game-desc">Opens 10 games in a new tab</div>
+          <div class="game-desc">Open 10 games in this tab</div>
         </div>
       </div>
 
@@ -676,8 +671,9 @@
       document.getElementById("stage-chess").classList.remove("hidden");
     });
 
+    // Opens arcade.html in the SAME single tab
     document.getElementById("pick-arcade").addEventListener("click", () => {
-      window.open("./arcade.html", "_blank");
+      window.location.href = "./arcade.html";
     });
 
     document.querySelectorAll(".back-to-games").forEach((btn) => {
