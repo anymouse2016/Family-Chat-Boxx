@@ -198,15 +198,21 @@
     .icon-choice.selected { border-color: #6366f1; transform: scale(1.08); }
     .adm-box { background: rgba(99,102,241,.08); border: 2px solid #6366f1; border-radius: 16px; padding: 1rem; display: flex; flex-direction: column; gap: .85rem; }
     .uchip { display: inline-flex; align-items: center; gap: .4rem; background: var(--bg-input); border: 1.5px solid var(--in-border); padding: .25rem .6rem; border-radius: 999px; font-size: .82rem; font-weight: 700; }
+    .uchip button { padding: .1rem .4rem; font-size: .75rem; border-radius: 999px; background: #ef4444; } 
+     .uchip { display: inline-flex; align-items: center; gap: .4rem; background: var(--bg-input); border: 1.5px solid var(--in-border); padding: .25rem .6rem; border-radius: 999px; font-size: .82rem; font-weight: 700; }
     .uchip button { padding: .1rem .4rem; font-size: .75rem; border-radius: 999px; background: #ef4444; }
+    .del-msg-btn { display: none; background: rgba(239,68,68,.18); color: #ef4444; border: 1px solid #ef4444; border-radius: 8px; padding: .05rem .4rem; font-size: .7rem; margin-left: .4rem; cursor: pointer; }
+    body.admin-on .del-msg-btn { display: inline-block; }
+    .msg-row-wrap.mine .del-msg-btn { background: rgba(255,255,255,.22); color: #fff; border-color: #fff; }
   </style>
 </head>
 <body>
   <div class="beta-banner" id="beta-banner">
     <span class="beta-pill">BETA</span>
-    <span>Siblings Hub v1.6 — Merged Arcade, Voice Room & Admin Mode</span>
+    <span>Siblings Hub v2.7 — Arcade & Voice Room </span>
     <button type="button" class="beta-close" onclick="document.getElementById('beta-banner').style.display='none'">Hide</button>
   </div>
+
 
   <div id="top-toast">
     <div class="toast-header">
@@ -323,7 +329,6 @@
             <button type="button" id="adm-unl">Unlock</button>
           </div>
         </div>
-
         <div class="adm-box hidden" id="adm-panel">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <strong style="color:#6366f1;">Admin Control Panel</strong>
@@ -332,7 +337,7 @@
           <div>
             <div class="setting-label" style="font-size:.86rem;">Approved Users (Leave empty to allow anyone with PIN)</div>
             <div style="display:flex;gap:.4rem;margin-top:.4rem;">
-              <input type="text" id="adm-add-inp" placeholder="Sibling name (e.g. Hassan)" style="padding:.45rem .7rem;font-size:.88rem;flex:1;" />
+              <input type="text" id="adm-add-inp" placeholder="Sibling name (e.g. Amaal)" style="padding:.45rem .7rem;font-size:.88rem;flex:1;" />
               <button type="button" id="adm-add-btn" class="btn-green" style="padding:.45rem .9rem;">Add User</button>
             </div>
             <div id="adm-users-list" style="display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.55rem;"></div>
@@ -340,6 +345,20 @@
           <div>
             <div class="setting-label" style="font-size:.86rem;">Live Voice Room Controls</div>
             <div id="adm-voice-list" style="display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.45rem;"></div>
+          </div>
+          <div>
+            <div class="setting-label" style="font-size:.86rem;">Temp Ban from Chat</div>
+            <div style="display:flex;gap:.4rem;margin-top:.4rem;flex-wrap:wrap;">
+              <input type="text" id="adm-ban-inp" placeholder="Name to ban..." style="padding:.45rem .7rem;font-size:.88rem;flex:1;min-width:120px;" />
+              <select id="adm-ban-dur" style="padding:.45rem .7rem;font-size:.88rem;">
+                <option value="300000">5 Mins</option>
+                <option value="600000">10 Mins</option>
+                <option value="900000">15 Mins</option>
+                <option value="86400000">24 Hours</option>
+              </select>
+              <button type="button" id="adm-ban-btn" class="btn-danger" style="padding:.45rem .85rem;">Ban</button>
+            </div>
+            <div id="adm-bans-list" style="display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.55rem;"></div>
           </div>
           <div>
             <div class="setting-label" style="font-size:.86rem;">Admin Broadcast & Chat Moderation</div>
@@ -740,7 +759,7 @@
       window.drawDoodles();
     });
 
-    const admLockRow = document.getElementById("adm-lock-row");
+       const admLockRow = document.getElementById("adm-lock-row");
     const admPanel = document.getElementById("adm-panel");
     document.getElementById("adm-unl").addEventListener("click", () => {
       const pw = document.getElementById("adm-pw").value.trim();
@@ -748,7 +767,9 @@
         document.getElementById("adm-pw").value = "";
         admLockRow.classList.add("hidden");
         admPanel.classList.remove("hidden");
+        document.body.classList.add("admin-on");
         renderAdmUsers();
+        renderAdmBans();
       } else {
         alert("Incorrect Admin Password.");
       }
@@ -756,6 +777,7 @@
     document.getElementById("adm-lock-btn").addEventListener("click", () => {
       admPanel.classList.add("hidden");
       admLockRow.classList.remove("hidden");
+      document.body.classList.remove("admin-on");
     });
 
     function renderAdmUsers() {
@@ -800,6 +822,40 @@
         messagesDiv.innerHTML = "";
       }
     });
+     let bannedMap = {};
+ function renderAdmBans() {
+   const bx = document.getElementById("adm-bans-list");
+   bx.innerHTML = "";
+   const now = Date.now();
+   const active = Object.entries(bannedMap).filter(([, b]) => b && b.until > now);
+   if (!active.length) {
+     bx.innerHTML = `<span style="font-size:.8rem;color:var(--muted);">No active chat bans.</span>`;
+     return;
+   }
+   active.forEach(([k, b]) => {
+     const mins = Math.max(1, Math.ceil((b.until - now) / 60000));
+     const chip = document.createElement("span");
+     chip.className = "uchip";
+     chip.textContent = `${b.name} (${mins}m left) `;
+     const unban = document.createElement("button");
+     unban.type = "button";
+     unban.textContent = "Unban";
+     unban.style.background = "#16a34a";
+     unban.addEventListener("click", () => remove(ref(db, "chatBans/" + k)));
+     chip.appendChild(unban);
+     bx.appendChild(chip);
+   });
+ }
+
+ document.getElementById("adm-ban-btn").addEventListener("click", async () => {
+   const inp = document.getElementById("adm-ban-inp");
+   const nm = inp.value.trim();
+   if (!nm) return;
+   const dur = +document.getElementById("adm-ban-dur").value;
+   await set(ref(db, "chatBans/" + nameToKey(nm)), { name: nm, until: Date.now() + dur });
+   inp.value = "";
+ });
+
     const viewSettings = document.getElementById("view-settings");
     const mainHub = document.getElementById("main-hub-content");
     document.getElementById("settings-toggle-btn").addEventListener("click", () => {
@@ -916,9 +972,18 @@
             await forceLogout();
           }
         });
+              onValue(ref(db, "chatBans"), (s) => {
+        bannedMap = s.val() || {};
+        renderAdmBans();
+      });
+      onChildRemoved(ref(db, "messages"), (snap) => {
+        const el = document.getElementById("msg_" + snap.key);
+        if (el) el.remove();
+      });
+
         watchRoom();
 
-        if (!listening) {
+                if (!listening) {
           listening = true;
           onChildAdded(query(ref(db, "messages"), limitToLast(100)), (snap) => {
             const d = snap.val();
@@ -929,6 +994,7 @@
             const mine = d.sender && d.sender.toLowerCase() === displayName.toLowerCase();
             const wrap = document.createElement("div");
             wrap.className = "msg-row-wrap" + (mine ? " mine" : "");
+            wrap.id = "msg_" + snap.key;
             const card = document.createElement("div");
             card.className = "msg";
             const meta = document.createElement("div");
@@ -938,6 +1004,12 @@
             const ts = document.createElement("span");
             if (d.time) ts.textContent = new Date(d.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
             meta.append(ns, ts);
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "del-msg-btn";
+            delBtn.textContent = "Delete";
+            delBtn.addEventListener("click", () => remove(ref(db, "messages/" + snap.key)));
+            meta.appendChild(delBtn);
             const tx = document.createElement("div");
             tx.className = "msg-text";
             tx.textContent = d.text;
@@ -967,8 +1039,15 @@
       }
     });
 
+
     document.getElementById("chat-form").addEventListener("submit", (e) => {
       e.preventDefault();
+        const ban = bannedMap[nameToKey(displayName)];
+  if (ban && ban.until > Date.now()) {
+    const mins = Math.max(1, Math.ceil((ban.until - Date.now()) / 60000));
+    return alert(`You are temporarily banned from chat for ${mins} more minute(s).`);
+  }
+
       const inp = document.getElementById("msg-input");
       const txt = inp.value.trim();
       if (!txt) return;
